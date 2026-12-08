@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Abdelrahman Aly - Software Engineer</title>
   <meta name="description" content="Software Engineer specializing in backend systems, cloud architecture, and database migrations at AWS.">
+  <link rel="canonical" href="https://abdoaly.com/">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
 
@@ -25,9 +26,42 @@
   <meta name="twitter:description" content="Backend systems. Cloud infrastructure. Databases. Software Dev Engineer II at AWS working on database modernization.">
   <meta name="twitter:image" content="https://abdoaly.com/assets/img/og-image.png">
 
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply the stored/system theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored === 'dark' ||
+          ((!stored || stored === 'auto') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/main.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Abdelrahman Aly",
+    "alternateName": "Abdo",
+    "url": "https://abdoaly.com/",
+    "jobTitle": "Software Development Engineer II",
+    "worksFor": { "@type": "Organization", "name": "Amazon Web Services" },
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Assiut University" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Gdańsk", "addressCountry": "PL" },
+    "knowsAbout": ["Backend systems", "Cloud infrastructure", "Database modernization", "AWS DMS", "Amazon RDS"],
+    "sameAs": [
+      "https://www.linkedin.com/in/an4553r/",
+      "https://github.com/AN4553R",
+      "https://medium.com/@an4553r"
+    ]
+  }
+  </script>
 </head>
-<body>
+<body class="fade-in">
 
   <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
     <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -45,7 +79,7 @@
         <nav class="links">
           <a href="https://www.linkedin.com/in/an4553r/" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://github.com/AN4553R" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://medium.com/@an4553r" target="_blank" rel="noopener">Writing</a>
+          <a href="blog/">Writing</a>
           <a href="#work">Work ↓</a>
         </nav>
       </div>
@@ -59,7 +93,7 @@
     <a class="writing-card" href="building-pixloop/" aria-label="Read The Phone Had the Photo. The Camera Had Its Doubts.">
       <div class="writing-card-meta">
         <time datetime="2026-10-24">24 Oct 2026</time>
-        <span>iOS · Product Engineering</span>
+        <span>PixLoop · iOS · Product Engineering</span>
         <span>6 min read</span>
       </div>
       <h2>The Phone Had the Photo. The Camera Had Its Doubts.</h2>
@@ -126,63 +160,6 @@
     </div>
   </section>
 
-  <script>
-    // Fade in
-    document.body.style.opacity = 0;
-    window.addEventListener('load', () => {
-      document.body.style.transition = 'opacity 0.4s ease';
-      document.body.style.opacity = 1;
-    });
-
-    // Theme: system default, override stored in localStorage
-    const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const icon = document.getElementById('themeIcon');
-    const tip  = document.getElementById('themeTip');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const ICONS = {
-      light: `<circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
-              <line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="8" y1="13" x2="8" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="1" y1="8" x2="3" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="13" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="2.93" y1="2.93" x2="4.34" y2="4.34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="11.66" y1="11.66" x2="13.07" y2="13.07" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="2.93" y1="13.07" x2="4.34" y2="11.66" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              <line x1="11.66" y1="4.34" x2="13.07" y2="2.93" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
-      dark:  `<path d="M13 8.5A5.5 5.5 0 0 1 7.5 3a5.5 5.5 0 1 0 5.5 5.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`,
-      auto:  `<path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
-              <path d="M8 2a6 6 0 0 1 0 12V2z" fill="currentColor" opacity="0.6"/>
-              <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>`,
-    };
-
-    const TIPS = { light: 'Switch to dark mode', dark: 'Switch to light mode' };
-
-    function applyTheme(mode) {
-      const isDark = mode === 'dark' || (mode === 'auto' && prefersDark.matches);
-      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      icon.innerHTML = ICONS[mode];
-      const tipText = mode === 'auto'
-        ? `Switch to ${isDark ? 'light' : 'dark'} mode`
-        : TIPS[mode];
-      tip.textContent = tipText;
-      btn.setAttribute('aria-label', tipText);
-    }
-
-    const stored = localStorage.getItem('theme') || 'auto';
-    applyTheme(stored);
-
-    prefersDark.addEventListener('change', () => {
-      if ((localStorage.getItem('theme') || 'auto') === 'auto') applyTheme('auto');
-    });
-
-    btn.addEventListener('click', () => {
-      const currentlyDark = root.getAttribute('data-theme') === 'dark';
-      const next = currentlyDark ? 'light' : 'dark';
-      localStorage.setItem('theme', next);
-      applyTheme(next);
-    });
-  </script>
+  <script src="assets/js/theme.js"></script>
 </body>
 </html>

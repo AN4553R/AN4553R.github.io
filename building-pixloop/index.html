@@ -8,6 +8,20 @@
   <meta name="author" content="Abdelrahman Aly">
   <link rel="canonical" href="https://abdoaly.com/building-pixloop/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply the stored/system theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored === 'dark' ||
+          ((!stored || stored === 'auto') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/css/main.css">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-10-24">
@@ -16,14 +30,17 @@
   <meta property="og:title" content="The Phone Had the Photo. The Camera Had Its Doubts. | Abdelrahman Aly">
   <meta property="og:description" content="How I built PixLoop to transfer camera-selected photos from a Sony ZV-1 to a phone, found the protocol that worked, and tested JPEG transfers on the camera.">
   <meta property="og:url" content="https://abdoaly.com/building-pixloop/">
-  <meta property="og:image" content="https://abdoaly.com/assets/img/pixloop-article-og.png">
+  <meta property="og:image" content="https://abdoaly.com/assets/img/pixloop-article-og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PixLoop transferring camera-selected photos from a Sony ZV-1 to a phone.">
   <meta property="og:site_name" content="Abdelrahman Aly">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://abdoaly.com/building-pixloop/">
   <meta name="twitter:title" content="The Phone Had the Photo. The Camera Had Its Doubts. | Abdelrahman Aly">
   <meta name="twitter:description" content="How I built PixLoop to transfer camera-selected photos from a Sony ZV-1 to a phone, found the protocol that worked, and tested JPEG transfers on the camera.">
-  <meta name="twitter:image" content="https://abdoaly.com/assets/img/pixloop-article-og.png">
+  <meta name="twitter:image" content="https://abdoaly.com/assets/img/pixloop-article-og.jpg">
   <meta name="twitter:image:alt" content="PixLoop transferring camera-selected photos from a Sony ZV-1 to a phone.">
   <script type="application/ld+json">
   {
@@ -31,7 +48,7 @@
     "@type": "BlogPosting",
     "headline": "The Phone Had the Photo. The Camera Had Its Doubts.",
     "description": "How I built PixLoop to transfer camera-selected photos from a Sony ZV-1 to a phone, found the protocol that worked, and tested JPEG transfers on the camera.",
-    "image": "https://abdoaly.com/assets/img/pixloop-article-og.png",
+    "image": "https://abdoaly.com/assets/img/pixloop-article-og.jpg",
     "datePublished": "2026-10-24",
     "dateModified": "2026-11-01",
     "author": {
@@ -67,6 +84,7 @@
     .story-body ul { padding-left: 22px; margin: 14px 0 22px; }
     .story-body li + li { margin-top: 9px; }
     .story-body strong { color: var(--fg); font-weight: 600; }
+    .story-body a { color: var(--accent); text-underline-offset: 3px; }
     .story-body code { color: var(--fg); font: .88em var(--font-mono); overflow-wrap: anywhere; }
     :root {
       --sequence-fg: var(--fg);
@@ -183,8 +201,8 @@
 
   <main class="story-wrap">
     <nav class="story-nav" aria-label="Main navigation">
-      <a href="../index.html">← Abdelrahman Aly</a>
-      <a href="https://medium.com/@an4553r" target="_blank" rel="noopener">More writing ↗</a>
+      <a href="../">← Abdelrahman Aly</a>
+      <a href="../blog/">More writing ↗</a>
     </nav>
 
     <header>
@@ -195,7 +213,11 @@
     </header>
 
     <figure class="story-figure">
-      <img src="../assets/img/pixloop-transfer-showcase.png"
+      <img src="../assets/img/pixloop-transfer-showcase.webp"
+           srcset="../assets/img/pixloop-transfer-showcase-720.webp 720w,
+                   ../assets/img/pixloop-transfer-showcase.webp 1024w"
+           sizes="(max-width: 776px) calc(100vw - 56px), 720px"
+           width="1024" height="1536" fetchpriority="high" decoding="async"
            alt="PixLoop receiving camera-selected photos from a Sony ZV-1 over Wi-Fi, with the app Library, transfer queue, and settings screens shown.">
       <figcaption>PixLoop receives photos selected on the camera. JPEG transfer is verified. RAW, video, and other camera models still need hardware tests.</figcaption>
     </figure>
@@ -285,49 +307,11 @@ sequenceDiagram
     </article>
 
     <footer class="story-footer">
-      <a href="../index.html#writing">← Back to recent writing</a>
+      <a href="../#writing">← Back to recent writing</a>
     </footer>
   </main>
 
-  <script>
-    const root = document.documentElement;
-    const btn = document.getElementById('themeToggle');
-    const icon = document.getElementById('themeIcon');
-    const tip = document.getElementById('themeTip');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const ICONS = {
-      light: '<circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="1" x2="8" y2="3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="13" x2="8" y2="15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="8" x2="3" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
-      dark: '<path d="M13 8.5A5.5 5.5 0 0 1 7.5 3a5.5 5.5 0 1 0 5.5 5.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
-      auto: '<circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.5" opacity=".4"/>'
-    };
-    const TIPS = { light: 'Switch to dark mode', dark: 'Switch to light mode' };
-
-    function applyTheme(mode) {
-      const isDark = mode === 'dark' || (mode === 'auto' && prefersDark.matches);
-      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      icon.innerHTML = ICONS[mode];
-      const tipText = mode === 'auto'
-        ? `Switch to ${isDark ? 'light' : 'dark'} mode`
-        : TIPS[mode];
-      tip.textContent = tipText;
-      btn.setAttribute('aria-label', tipText);
-      window.dispatchEvent(new Event('pixloop-theme-change'));
-    }
-
-    const stored = localStorage.getItem('theme') || 'auto';
-    applyTheme(stored);
-
-    prefersDark.addEventListener('change', () => {
-      if ((localStorage.getItem('theme') || 'auto') === 'auto') applyTheme('auto');
-    });
-
-    btn.addEventListener('click', () => {
-      const currentlyDark = root.getAttribute('data-theme') === 'dark';
-      const next = currentlyDark ? 'light' : 'dark';
-      localStorage.setItem('theme', next);
-      applyTheme(next);
-    });
-  </script>
+  <script src="../assets/js/theme.js"></script>
   <script type="module">
     const diagram = document.querySelector('.transfer-sequence .mermaid');
     const fallback = document.getElementById('sequenceFallback');
@@ -362,7 +346,7 @@ sequenceDiagram
       }
 
       try {
-        ({ default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs'));
+        ({ default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs'));
         await document.fonts.ready;
         mermaid.initialize({
           startOnLoad: false,

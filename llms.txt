@@ -4,7 +4,7 @@
 
 ## About
 
-Abdelrahman Aly is a Software Engineer with 6 years of experience specializing in backend systems, cloud architecture, and distributed systems. He currently works on the AWS Database Migration Service (DMS) team, focused on database modernization and enabling enterprises to migrate legacy workloads to modern AWS native architectures.
+Abdelrahman Aly is a Software Engineer with 7 years of experience specializing in backend systems, cloud architecture, and distributed systems. He currently works on the AWS Database Migration Service (DMS) team, focused on database modernization and enabling enterprises to migrate legacy workloads to modern AWS native architectures.
 
 ## Current Role
 
@@ -20,6 +20,15 @@ Abdelrahman Aly is a Software Engineer with 6 years of experience specializing i
 - Software Development Engineer, Dubizzle / OLX (Jan 2022 – Jun 2022)
 - Software Development Engineer, Digizilla LLC (Dec 2019 – Dec 2021)
 
+## Projects
+
+- **PixLoop** — a native iOS app for receiving camera-selected photos from a Sony ZV-1 over Wi-Fi, saving originals to Photos with no account or cloud. Build story: https://abdoaly.com/building-pixloop/
+
+## Writing
+
+- Blog: https://abdoaly.com/blog/
+- "The Phone Had the Photo. The Camera Had Its Doubts." (Oct 2026): https://abdoaly.com/building-pixloop/
+
 ## Education
 
 - B.S. Computer Science, Assiut University, Egypt (2015 – 2019)
@@ -27,6 +36,7 @@ Abdelrahman Aly is a Software Engineer with 6 years of experience specializing i
 ## Links
 
 - Website: https://abdoaly.com
+- Blog: https://abdoaly.com/blog/
 - LinkedIn: https://www.linkedin.com/in/an4553r/
 - GitHub: https://github.com/AN4553R
 - Medium: https://medium.com/@an4553r
