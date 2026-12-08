@@ -79,8 +79,8 @@ body {
 .hero {
   width: 100%;
   max-width: 640px;
-  margin: 0 auto 0 10vw;
-  padding: 0 40px 0 0;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 .name {
@@ -159,8 +159,8 @@ body {
 .below {
   border-top: 1px solid var(--hair);
   max-width: 640px;
-  margin: 0 auto 0 10vw;
-  padding: 72px 40px 96px 0;
+  margin: 0 auto;
+  padding: 72px 24px 96px;
 }
 
 .section-label {
