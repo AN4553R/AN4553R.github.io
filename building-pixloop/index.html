@@ -65,7 +65,7 @@
   }
   </script>
   <style>
-    .story-wrap { max-width: 760px; margin: 0 auto; padding: 72px 28px 100px; }
+    .story-wrap { max-width: 760px; margin: 0 auto; padding: 104px 28px 100px; }
     .story-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 72px; }
     .story-nav a, .story-footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--hair); }
     .story-nav a:hover, .story-footer a:hover { color: var(--fg); border-color: var(--muted); }
@@ -186,7 +186,7 @@
     }
     .story-footer { border-top: 1px solid var(--hair); margin-top: 48px; padding-top: 22px; color: var(--muted-2); font: .78rem/1.8 var(--font-mono); }
     @media (max-width: 600px) {
-      .story-wrap { padding: 44px 22px 72px; }
+      .story-wrap { padding: 140px 22px 72px; }
       .story-nav { margin-bottom: 56px; }
       .story-body { margin-top: 50px; }
       .story-body h2 { margin-top: 44px; }
@@ -194,10 +194,26 @@
   </style>
 </head>
 <body>
-  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-    <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
-    <span class="theme-tip" id="themeTip"></span>
-  </button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand-wrap">
+        <a class="site-avatar" href="../" aria-label="Abdelrahman Aly — home">
+          <img src="../assets/img/avatar.webp" alt="" width="480" height="469">
+        </a>
+        <a class="site-brand" href="../">abdoaly.com</a>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="https://www.linkedin.com/in/an4553r/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/AN4553R" target="_blank" rel="noopener">GitHub</a>
+        <a href="../blog/">Writing</a>
+        <a href="../#work">Work ↓</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+          <span class="theme-tip" id="themeTip"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
 
   <main class="story-wrap">
     <nav class="story-nav" aria-label="Main navigation">

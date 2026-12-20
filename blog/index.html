@@ -29,7 +29,7 @@
   </script>
   <link rel="stylesheet" href="../assets/css/main.css">
   <style>
-    .posts-page { max-width: 700px; margin: 0 auto; padding: 72px 24px 96px; }
+    .posts-page { max-width: 700px; margin: 0 auto; padding: 104px 24px 96px; }
     .back-link { display: inline-block; margin-bottom: 58px; color: var(--muted); font-size: .85rem; text-decoration: none; border-bottom: 1px solid var(--hair); }
     .back-link:hover, .post-link:hover { color: var(--fg); border-color: var(--muted); }
     .section-label { margin-bottom: 28px; }
@@ -39,16 +39,32 @@
     .post-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid transparent; }
     .post-desc { margin-top: 5px; color: var(--muted-2); font: .74rem/1.6 var(--font-mono); }
     @media (max-width: 600px) {
-      .posts-page { margin: 0; padding: 56px 24px 80px; }
+      .posts-page { margin: 0; padding: 140px 24px 80px; }
       .post { grid-template-columns: 1fr; gap: 2px; }
     }
   </style>
 </head>
 <body>
-  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
-    <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
-    <span class="theme-tip" id="themeTip"></span>
-  </button>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand-wrap">
+        <a class="site-avatar" href="../" aria-label="Abdelrahman Aly — home">
+          <img src="../assets/img/avatar.webp" alt="" width="480" height="469">
+        </a>
+        <a class="site-brand" href="../">abdoaly.com</a>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="https://www.linkedin.com/in/an4553r/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/AN4553R" target="_blank" rel="noopener">GitHub</a>
+        <a href="./">Writing</a>
+        <a href="../#work">Work ↓</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+          <span class="theme-tip" id="themeTip"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
 
   <main class="posts-page">
     <a class="back-link" href="../">← Abdelrahman Aly</a>

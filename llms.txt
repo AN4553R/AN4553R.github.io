@@ -1,6 +1,6 @@
 # Abdelrahman Aly
 
-> Software Development Engineer II at Amazon Web Services (AWS), based in Gdańsk, Poland. Also known as Abdo.
+> Software Development Engineer II at Amazon Web Services (AWS), based in Dublin, Ireland. Also known as Abdo.
 
 ## About
 
@@ -11,7 +11,7 @@ Abdelrahman Aly is a Software Engineer with 7 years of experience specializing i
 - **Company**: Amazon Web Services (AWS)
 - **Title**: Software Development Engineer II — RDS/DMS
 - **Focus**: Database migrations, cloud-native architectures, distributed systems
-- **Location**: Gdańsk, Poland
+- **Location**: Dublin, Ireland
 
 ## Experience
 
