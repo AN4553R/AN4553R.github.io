@@ -37,12 +37,12 @@
 
 :root {
   color-scheme: light;
-  --bg:      #f5f1ea;
+  --bg:      #ece4d8;
   --fg:      #1a1816;
-  --muted:   #6b635a;
-  --muted-2: #75685a;
-  --hair:    #d6cebd;
-  --accent:  #a44224;
+  --muted:   #5f574f;
+  --muted-2: #665b4f;
+  --hair:    #cdc3b1;
+  --accent:  #963a1e;
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -73,7 +73,7 @@ body {
 /* ── HERO ─────────────────────────────────────────── */
 .hero-wrap {
   position: relative;
-  padding: 128px 0 56px;
+  padding: 128px 0 48px;
 }
 
 .hero {
@@ -300,85 +300,92 @@ body {
 /* ── EXPERIENCE ───────────────────────────────────── */
 .below {
   border-top: 1px solid var(--hair);
-  max-width: 640px;
+  width: calc(100% - 48px);
+  max-width: 592px; /* same edges as the hero text */
   margin: 0 auto;
-  padding: 72px 24px 96px;
+  padding: 48px 0 64px;
+  scroll-margin-top: 60px; /* clear the fixed header */
 }
 
 .section-label {
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  font-weight: 400;
   letter-spacing: 0.12em;
   color: var(--muted-2);
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
-/* Timeline */
-.tl { display: flex; flex-direction: column; }
+/* Timeline. As in the footer route, the filled dot means "now". */
+.tl { list-style: none; }
 
-.tl-item { display: flex; flex-direction: column; }
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0 16px;
+  padding: 0 0 28px 26px;
+}
+.tl-item:last-child { padding-bottom: 0; }
 
-.tl-row {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+.tl-item::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--muted-2);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.tl-item.now::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.tl-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  bottom: -2px;
+  left: 4px;
+  width: 1px;
+  background: var(--hair);
 }
 
-.glyph {
-  color: var(--accent);
-  flex-shrink: 0;
-  width: 10px;
-}
-
-.tl-date {
+.tl-date,
+.tl-place {
   color: var(--muted-2);
-  min-width: 76px;
-  flex-shrink: 0;
+  font: 0.75rem/1.45 var(--font-mono);
 }
-
+.tl-date { padding-top: 3px; }
 .tl-title {
   color: var(--fg);
-}
-
-.tl-title.now {
-  font-weight: 700;
-}
-
-.tl-desc {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--muted-2);
-  line-height: 1.55;
-  padding-left: 22px; /* glyph + gap */
-  padding-left: calc(10px + 12px + 76px + 12px); /* glyph + gap + date + gap */
-  padding-top: 4px;
-  padding-bottom: 6px;
-}
-
-.tl-pipe {
-  padding-left: 0;
-  line-height: 1;
-}
-
-.vline {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--hair);
-  padding-left: 0;
-  display: block;
+  font-size: 1rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
   line-height: 1.4;
+}
+.tl-place { margin-top: 3px; }
+.tl-desc {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 /* ── RESPONSIVE ───────────────────────────────────── */
 @media (max-width: 600px) {
   .hero { margin: 0; padding: 0 24px; }
-  .below { margin: 0; padding: 56px 24px 80px; }
-
-  .tl-desc {
-    padding-left: 22px;
-  }
+  .below { padding: 40px 0 52px; scroll-margin-top: 90px; }
+  .tl-item { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .tl-date { padding-top: 0; }
+  .writing-card-meta span:nth-of-type(1) { order: 1; } /* date and reading time share the first line */
+  .tl-item::before { top: 4px; }
+  .tl-item:not(:last-child)::after { top: 18px; bottom: -3px; }
 
   .links { gap: 16px; }
 }
@@ -437,12 +444,12 @@ body {
 }
 .writing-card-meta {
   display: flex;
-  gap: 16px;
+  gap: 2px 16px;
   flex-wrap: wrap;
   color: var(--muted-2);
-  font: 0.68rem/1.5 var(--font-mono);
+  font: 0.72rem/1.5 var(--font-mono);
 }
-.writing-card h2 {
+.writing-card h3 {
   margin-top: 13px;
   color: var(--fg);
   font-size: 1.08rem;
@@ -452,8 +459,9 @@ body {
 }
 .writing-card p {
   margin-top: 7px;
-  color: var(--muted-2);
-  font: 0.74rem/1.6 var(--font-mono);
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 .writing-card-cta {
   display: inline-block;
@@ -473,7 +481,7 @@ body {
   justify-content: space-between;
   gap: 20px;
   margin-top: 18px;
-  padding: 18px 2px 4px;
+  padding: 18px 0 0;
   border-top: 1px solid var(--hair);
   color: var(--fg);
   text-decoration: none;
@@ -483,7 +491,7 @@ body {
 .writing-archive-note {
   display: block;
   color: var(--muted-2);
-  font: 0.66rem/1.6 var(--font-mono);
+  font: 0.72rem/1.6 var(--font-mono);
 }
 .writing-archive-title {
   display: block;
@@ -511,9 +519,10 @@ body {
 
 /* Footer: Abdelrahman running in eu-west-1, with the migration route. */
 .site-footer {
-  max-width: 640px;
-  margin: -40px auto 0;
-  padding: 28px 24px 64px;
+  width: calc(100% - 48px);
+  max-width: 592px;
+  margin: 0 auto;
+  padding: 28px 0 64px;
   border-top: 1px solid var(--hair);
 }
 
@@ -649,7 +658,6 @@ body {
 
 @media (max-width: 600px) {
   .site-footer {
-    margin-top: -32px;
     padding-bottom: 48px;
   }
 
@@ -671,7 +679,8 @@ body {
   }
 
   .route-role {
-    font-size: 0.58rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
 }
 
