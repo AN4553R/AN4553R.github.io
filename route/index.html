@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The route - Abdelrahman Aly</title>
+<meta name="description" content="From Asyut to Dublin by way of Cairo and Gdańsk.">
+<link rel="canonical" href="https://abdoaly.com/route/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://abdoaly.com/route/">
+<meta property="og:title" content="The route - Abdelrahman Aly">
+<meta property="og:description" content="From Asyut to Dublin by way of Cairo and Gdańsk.">
+<meta property="og:image" content="https://abdoaly.com/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Apply the stored/system theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored === 'dark' ||
+          ((!stored || stored === 'auto') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
+    })();
+  </script>
+<link rel="stylesheet" href="../assets/css/main.css">
+<style>
+  :root { --page: 245 241 234; --body: #4d453d; }
+  :root[data-theme="dark"] { --bg: #0d0c10; --page: 13 12 16; --body: #cfc7bd; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+  .scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(var(--page) / 92%), rgb(var(--page) / 74%) 28%, transparent 48%); }
+  main { position: relative; }
+  .ch { padding: 48px 24px; max-width: 640px; margin: 0 auto; }
+  .ch:first-child { padding-top: 150px; }
+  .meta { color: var(--muted); font: .72rem/1.5 var(--font-mono); letter-spacing: .04em; }
+  .ch h1, .ch h2 { margin-top: 12px; font-size: clamp(1.6rem, 2.9vw, 2.35rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.14; text-wrap: balance; }
+  .ch .text { margin-top: 14px; max-width: 40ch; color: var(--body); font-size: 1rem; line-height: 1.65; }
+  .ch a { display: inline-block; margin: 20px 22px 0 0; color: var(--accent); font: .76rem/1.5 var(--font-mono); text-decoration: none; }
+  .ch a:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .ch a:focus-visible, .stops button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  /* with 3D running, each chapter becomes a stretch of scroll */
+  .live .ch { height: 160vh; max-width: none; margin: 0; padding: 0; }
+  .live .ch.far { height: 270vh; }
+  .live .ch:last-child { height: 100vh; }
+  .live .ch > div { position: sticky; top: 0; height: 100vh; width: min(36vw, 460px); margin-left: 6vw; display: flex; flex-direction: column; justify-content: center; }
+  .live .ch h1, .live .ch h2, .live .ch p { text-shadow: 0 0 9px rgb(var(--page) / 80%); }
+  .city { position: fixed; left: 0; top: 0; pointer-events: none; color: var(--fg); font: 600 .85rem/1.2 var(--font-sans); white-space: nowrap; text-shadow: 0 0 6px rgb(var(--page)), 0 0 14px rgb(var(--page)); opacity: 0; }
+  .tag { font: 500 .7rem/1.2 var(--font-mono); color: var(--fg); }
+  .stops { position: fixed; z-index: 2; right: 14px; top: 52%; transform: translateY(-50%); display: grid; }
+  .stops button { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--muted); font: .7rem var(--font-mono); text-shadow: 0 0 8px rgb(var(--page)), 0 0 14px rgb(var(--page)); cursor: pointer; }
+  .stops button::after { content: ""; width: 12px; height: 1px; background: currentColor; transition: width .3s; }
+  .stops span { opacity: 0; transition: opacity .2s; }
+  .stops:hover span, .stops button:focus-visible span, .stops [aria-current] span { opacity: 1; }
+  .stops [aria-current] { color: var(--accent); }
+  .stops [aria-current]::after { width: 26px; }
+  @media (max-width: 700px) {
+    .scrim { background: linear-gradient(0deg, rgb(var(--page) / 94%) 12%, rgb(var(--page) / 70%) 34%, transparent 52%); }
+    .live .ch > div { width: auto; margin: 0 24px; justify-content: flex-end; padding-bottom: 9vh; height: 100svh; }
+    .live .ch:last-child { height: 100svh; }
+    .stops span { display: none; }
+    .stops { right: 2px; top: 40%; }
+    .stops button { min-height: 26px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand-wrap">
+        <a class="site-avatar" href="../" aria-label="Abdelrahman Aly — home">
+          <img src="../assets/img/avatar.webp" alt="" width="480" height="469">
+        </a>
+        <a class="site-brand" href="../">abdoaly.com</a>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="https://www.linkedin.com/in/an4553r/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/AN4553R" target="_blank" rel="noopener">GitHub</a>
+        <a href="../blog/">Writing</a>
+        <a href="./" aria-current="page" style="color:var(--fg)">Route</a>
+        <a href="../#work">Work</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+          <span class="theme-tip" id="themeTip"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="scrim"></div>
+<main>
+  <section class="ch"><div><p class="meta">migration route</p><h1>Four cities, one route</h1><p class="text">How I got from Asyut to Dublin. Scroll to follow it, or pick a stop on the right.</p></div></section>
+  <section id="asyut" class="ch"><div><p class="meta">asyut · source · 2015–2019</p><h2>Asyut is where I started</h2><p class="text">I learned computer science at Assiut University, from 2015 to 2019.</p></div></section>
+  <section class="ch far"><div><p class="meta">asyut · programming contests</p><h2>One balloon for every solved problem</h2><p class="text">That's the tradition at programming contests. They're where I learned to solve problems, one at a time.</p></div></section>
+  <section id="cairo" class="ch"><div><p class="meta">cairo · dev · 2019–2021</p><h2>Cairo made it a job</h2><p class="text">I spent two years at Digizilla building and maintaining Odoo ERP systems for small and mid-sized businesses.</p></div></section>
+  <section class="ch far"><div><p class="meta">cairo · dubizzle · 2022</p><h2>One platform became eight</h2><p class="text">At Dubizzle (formerly OLX), I worked on the classifieds backend and helped move data from a legacy platform into eight new ones, split by country.</p></div></section>
+  <section id="gdansk" class="ch"><div><p class="meta">gdańsk · staging · 2022</p><h2>Gdańsk brought me to AWS</h2><p class="text">I moved to Poland and joined the RDS/DMS team in October 2022.</p></div></section>
+  <section class="ch far"><div><p class="meta">gdańsk · dms data plane</p><h2>Every row has to arrive</h2><p class="text">I worked on the data plane of AWS DMS. It copies everything once, then keeps following new changes, so the old database can stay in use until the switch.</p></div></section>
+  <section id="dublin" class="ch"><div><p class="meta">dublin · production</p><h2>Dublin, and the work came along</h2><p class="text">I moved again, this time to Ireland, and kept working on the same problem.</p></div></section>
+  <section class="ch"><div><p class="meta">dublin · eu-west-1 · control plane</p><h2>Something has to run the move</h2><p class="text">I work on the control plane, the part that orchestrates migrations to AWS. I started on it in Gdańsk and carried on here.</p></div></section>
+  <section class="ch"><div><p class="meta">side project</p><h2>Even my photos needed a migration</h2><p class="text">Getting pictures from my Sony camera to my phone took more effort than I liked, so I built PixLoop.</p><a href="../building-pixloop/">Read the story ↗</a></div></section>
+  <section class="ch"><div><p class="meta">dublin · running</p><h2>That's the route so far</h2><p class="text">The rest of the site is quieter.</p><a href="../">← Back to abdoaly.com</a></div></section>
+</main>
+<nav class="stops" aria-label="Chapters"></nav>
+<script src="../assets/js/theme.js"></script>
+<script type="module">
+import * as T from '../assets/js/three-0.170.0.module.min.js';
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const weak = innerWidth < 700 || (navigator.deviceMemory || 8) <= 4;
+// The site's theme decides the time of day. Switching it reloads this page, which keeps its place.
+const DAY = document.documentElement.dataset.theme === 'light', pick = (night, day) => DAY ? day : night;
+addEventListener('pixloop-theme-change', () => { if ((document.documentElement.dataset.theme === 'light') !== DAY) { document.getElementById('gl').style.opacity = 0; setTimeout(() => location.reload(), 180); } });
+const K = 14, EYE = 6, NIGHT = pick(0x0d0c10, 0xf5f1ea), FOG = pick('vec3(.051, .047, .063)', 'vec3(.961, .945, .918)'), AMBER = 0xf0a070, CREAM = 0xfff1de, BLUE = 0x6cb2ff;
+const R = Math.random, jit = s => (R() - .5) * s, TAU = Math.PI * 2;
+// glowing colors need darker partners on a light page
+const INK = { 0xfff1de: 0x6b4a35, 0xf0a070: 0xb9502c, 0x6cb2ff: 0x2b73bd, 0x3b5d86: 0x9dbccb, 0xff7a48: 0xc0392b, 0xffb066: 0x9a5a28, 0xffd28a: 0xc97a12, 0xffffff: 0x5b5048, 0xffc078: 0xa8622e };
+const tone = c => DAY ? INK[c] ?? c : c;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+
+const renderer = new T.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: !weak, powerPreference: 'high-performance' });
+document.documentElement.classList.add('live'); renderer.autoClear = false; renderer.setClearColor(NIGHT);
+const camera = new T.PerspectiveCamera(50, 1, .02, 120); camera.position.z = EYE;
+const time = { value: 0 }, px = { value: 1 }, reach = { value: 3 }, gate = { value: 0 };
+
+// Each world is its own scene. Worlds nest: the next one sits at the origin, K times smaller.
+const worlds = Array.from({ length: 11 }, () => {
+  const scene = new T.Scene(), root = new T.Group(); scene.add(root);
+  return { scene, root, alpha: { value: 0 }, size: { value: 1 }, fades: [] };
+});
+const plain = (w, opt, Mat = T.MeshBasicMaterial) => { const m = new Mat({ transparent: true, ...opt }); w.fades.push([m, m.opacity]); return m; };
+
+// ---- shared materials
+function dots(w, list, size) {
+  const g = new T.BufferGeometry(), n = list.length;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), flow = new Float32Array(n * 4), glow = new Float32Array(n), c = new T.Color();
+  list.forEach((p, i) => {
+    pos.set(p.at, i * 3); c.set(tone(p.color ?? CREAM)); if (DAY) c.convertLinearToSRGB(); glow[i] = p.glow ?? 1; col.set([c.r, c.g, c.b], i * 3);
+    flow.set([p.axis || 0, p.speed || 0, p.span || 1, p.big || 1], i * 4);
+  });
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('tint', new T.BufferAttribute(col, 3)); g.setAttribute('flow', new T.BufferAttribute(flow, 4)); g.setAttribute('glow', new T.BufferAttribute(glow, 1));
+  const mesh = new T.Points(g, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: pick(T.AdditiveBlending, T.NormalBlending),
+    uniforms: { time, px, fill: w.fill || { value: 99 }, alpha: w.alpha, zoom: w.size, size: { value: size } },
+    vertexShader: `attribute vec3 tint; attribute vec4 flow; attribute float glow; varying float g; uniform float time, px, zoom, size, fill; varying vec3 c;
+      void main() {
+        vec3 p = position; float s = flow.z;
+        if (flow.x == 1.) p.x = mod(p.x + s + time * flow.y, 2. * s) - s;
+        if (flow.x == 2.) p.z = mod(p.z + s + time * flow.y, 2. * s) - s;
+        if (flow.x == 3.) { float a = time * flow.y; p.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * (p.xz - vec2(s, 0.)) + vec2(s, 0.); }
+        if (flow.x == 4.) { float k = fract(s + time * flow.y); p *= k; p.z += sin(k * 3.14159) * .55; }
+        if (flow.x == 5.) p.y = 1.8 - fract(s + time * flow.y) * .7;
+        vec4 m = modelViewMatrix * vec4(p, 1.);
+        float d = size * flow.w * zoom * px / max(-m.z, .01);
+        gl_PointSize = clamp(d, 1.4, 26.); c = tint; g = glow * clamp(d / 1.4, .25, 1.) * smoothstep(.1, 1., -m.z) * exp(-max(-m.z - 6., 0.) * .09) * mix(.16, 1., step(position.y, fill));
+        gl_Position = projectionMatrix * m;
+      }`,
+    fragmentShader: `uniform float alpha; varying vec3 c; varying float g; void main() { float d = length(gl_PointCoord - .5) * 2., m = smoothstep(1., .25, d) * alpha; gl_FragColor = ${pick('vec4(c * g * m, 1.)', 'vec4(c, min(1., g * 1.15) * m)')}; }`
+  }));
+  mesh.frustumCulled = false; mesh.renderOrder = 5; w.root.add(mesh); return mesh;
+}
+
+// Boxes that carry their own detail: 0 lit windows, 1 server racks, 2 travelling rows, 4 listings
+function boxes(w, list, mode) {
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.ShaderMaterial({
+    transparent: true, uniforms: { time, alpha: w.alpha, full: w.full || { value: 1 } }, defines: DAY ? { MODE: mode, DAY: 1 } : { MODE: mode },
+    vertexShader: `uniform float time, full; varying vec3 n, q, dim; varying float side; varying float seed, dist;
+      void main() {
+        vec3 s = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        vec4 at = instanceMatrix * vec4(position, 1.); vec3 o = instanceMatrix[3].xyz;
+        seed = fract(sin(dot(o, vec3(12.98, 78.23, 37.71))) * 4375.54);
+        #if MODE == 2
+          at.x += mod(o.x + 1.5 + time * (.16 + seed * .12), 3.) - 1.5 - o.x;
+          float gx = at.x - (instanceMatrix * vec4(position, 0.)).x; side = smoothstep(-.12, .12, gx);
+          at.yz *= mix(.42, 1., smoothstep(.15, 1., abs(gx)));
+          if (seed > mix(.13, 1., full)) at.xyz *= 0.;
+        #endif
+        dim = s; n = normal; q = (position + .5) * s; vec4 m = modelViewMatrix * at; dist = -m.z; gl_Position = projectionMatrix * m;
+      }`,
+    fragmentShader: `uniform float time, alpha; varying vec3 n, q, dim; varying float side; varying float seed, dist;
+      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 91.) * 43758.55); }
+      void main() {
+        vec2 u = abs(n.x) > .5 ? q.zy : abs(n.y) > .5 ? q.xz : q.xy;
+        float shade = abs(n.y) > .5 ? 1. : abs(n.x) > .5 ? .55 : .8; vec3 c;
+        #if MODE == 0
+          
+          #ifdef DAY
+            float tint = fract(seed * 5.7); c = mix(mix(vec3(.93, .86, .75), vec3(.86, .74, .6), tint), vec3(.8, .62, .48), step(.86, tint)) * (.62 + shade * .4); c = mix(vec3(.68, .6, .55), c, .8);
+          #else
+            c = vec3(.12, .108, .135) * shade;
+          #endif
+          if (abs(n.y) < .5) {
+            vec2 g = u / vec2(.021, .032), f = fract(g); float blur = smoothstep(.35, 1.2, max(fwidth(g.x), fwidth(g.y)));
+            float on = step(.6, h(floor(g))) * step(.2, f.x) * step(f.x, .8) * step(.25, f.y) * step(f.y, .8);
+            
+            #ifdef DAY
+              c = mix(c, vec3(.38, .45, .54), mix(on, .16, blur) * .75);
+            #else
+              c += mix(vec3(1., .72, .42), vec3(1., .92, .78), h(floor(g) + 7.)) * mix(on, .2, blur) * 1.15;
+            #endif
+          }
+        #elif MODE == 1
+          c = ${pick('vec3(.07, .068, .085) * shade', 'vec3(.93, .915, .89) * (.72 + shade * .28)')};
+          if (abs(n.y) < .5) {
+            vec2 g = u / vec2(.045, .075), f = fract(g); float blur = smoothstep(.4, 1.3, max(fwidth(g.x), fwidth(g.y)));
+            c ${pick('+= .05', '-= .1')} * step(.86, f.y) * (1. - blur);
+            float r = h(floor(g)), on = step(.62, r) * smoothstep(.34, .16, length((f - vec2(.5, .42)) * vec2(1., 1.6)));
+            float blink = .35 + .65 * step(.35, fract(time * (.3 + r) + r * 9.));
+            
+            #ifdef DAY
+              c = mix(c, mix(vec3(.78, .32, .16), vec3(.12, .42, .75), step(.86, r)), clamp(mix(on * blink * 1.4, .1, blur), 0., 1.));
+            #else
+              c += mix(vec3(1., .6, .36), vec3(.42, .72, 1.), step(.86, r)) * mix(on * blink, .07, blur) * 1.3;
+            #endif
+          }
+        #elif MODE == 4
+          vec2 g = q.xy / dim.xy; c = ${pick('vec3(.17, .155, .18)', 'vec3(1., .985, .96)')} * shade;
+          if (n.z > .5) {
+            vec3 hue = seed < .33 ? vec3(.95, .5, .3) : seed < .66 ? vec3(.36, .6, .95) : vec3(.95, .76, .5);
+            vec2 a = (g - vec2(.5, .66)) * vec2(1., .72); float kind = fract(seed * 7.3), i = 0.;
+            if (kind < .34) i = max(step(abs(a.x), .15) * step(abs(a.y + .05), .08), step(abs(a.x), .21 - (a.y - .03) * 1.5) * step(.03, a.y) * step(a.y, .16));
+            else if (kind < .67) i = max(max(step(abs(a.x), .24) * step(abs(a.y + .01), .045), step(abs(a.x), .13) * step(abs(a.y - .06), .05)), step(length(vec2(abs(a.x) - .13, a.y + .06)), .045));
+            else i = step(abs(a.x), .08) * step(abs(a.y), .15);
+            if (g.y > .38) c = hue * ${pick('(.3 + g.y * .3)', '(.75 + g.y * .2)')};
+            c = mix(c, vec3(1., .95, .88), i * .92);
+            float bar = step(.08, g.x) * (step(g.x, .82) * step(abs(g.y - .27), .03) + step(g.x, .5) * step(abs(g.y - .14), .035));
+            c = mix(c, ${pick('vec3(.95, .85, .74)', 'vec3(.45, .38, .33)')}, bar * .75);
+          }
+        #else
+          c = mix(${pick('vec3(1., .62, .38)', 'vec3(.86, .4, .2)')}, ${pick('vec3(.46, .72, 1.)', 'vec3(.2, .5, .84)')}, side) * (.35 + shade * .6);
+        #endif
+        c = mix(c, ${FOG}, 1. - exp(-max(dist - 4., 0.) * ${pick('.1', '.13')}));
+        gl_FragColor = vec4(c, alpha * smoothstep(.02, .5, dist));
+      }`
+  }), list.length);
+  const m = new T.Matrix4();
+  list.forEach((b, i) => { m.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]); mesh.setMatrixAt(i, m); });
+  mesh.frustumCulled = false; w.root.add(mesh); return mesh;
+}
+const line = (w, geo, color, opacity) => { const l = new T.LineSegments(geo, plain(w, { color: tone(color), opacity, blending: pick(T.AdditiveBlending, T.NormalBlending), depthWrite: false }, T.LineBasicMaterial)); l.renderOrder = 4; w.root.add(l); return l; };
+
+// ---- 0: the planet, Dublin facing the camera at the origin
+const earth = worlds[0], RAD = 2.15, globe = new T.Group();
+const spot = (lon, lat, r = RAD) => { const a = lon * Math.PI / 180, b = lat * Math.PI / 180; return new T.Vector3(r * Math.cos(b) * Math.sin(a), r * Math.sin(b), r * Math.cos(b) * Math.cos(a)); };
+const HOME = [-6.26, 53.35];
+const cities = [
+  { name: '1. Asyut', at: [31.18, 27.18], shift: [12, 14] }, { name: '2. Cairo', at: [31.24, 30.04], shift: [14, -12] },
+  { name: '3. Gdańsk', at: [18.65, 54.35], shift: [12, -14] }, { name: '4. Dublin', at: HOME, shift: [-46, -20] }
+];
+{
+  const bits = Uint8Array.from(atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/z////3EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/++f///wcAAPADgAEAAOADAAAAAAAAAAAAAAAg3N4f/v///wcAAB8AAAAAAAA4AAAAAAAAAAAAAAADAOAH/P///wcAAA4AAAAAAAAwAAAAAAAAAAAAAAC8cQwBAP///wcAAAAAAIAHAMD/DwDwAAAAAAAAAOAAAAAAAPz//wMAAAAAAGAAAPz/AQAAAAAAAAAAAOBdc/MDAPj//wEAAAAAABjAwP///z9gAAAAA4AAAED8A/P/AOD//wEAAAAAADjg/v///z//HwCAAPj/A0/8X4PwB/D//wAAAOA/AADh/v///////wM+A/7///8Pw56BB+D/DwAAAPz/Y+zf/f//////////N/D///////+Bf/D/AQAAAP7/x////v//////////GP7//////7/wJ+AfAH4AAD9++P//////////////AOD//////88GH8AfAAwAwJ////////////////9/APz//////wNxDIAPAAAA8M///////////////98/APzf/////wHwAwAGAAAA+M///////////////+ADAPAB+P///wHwMwAAAAAA8A//////////////ZBgAAIACgP///wPgfwAAAAAQAAf///////////8fAA4AACAAAP///z/gfwAAAAAwYMf///////////8PAB8AAAQAAP7////5/wMAAABoQOj///////////8DAA8AAAAAgPz////5/wcAAADs+P////////////9/AAcAAAAAAPj////7/wMAAADg+f////////////9/AAEAAAAAAPj/////zwAAAAAw/v////////////+/AAAAAAAAAPD/////Gw4AAACg//////////////8fAAAAAAAAAOD/////HxAAAADA//////////////8fAAAAAAAAAOD//////wAAAACA//9P/vj///////8PAAAAAAAAAOD/////EwAAAACA//wHfPz////////HAAAAAAAAAOD/////AQAAAAD8g/EH8Pj////////gAAAAAAAAAOD/////AAAAAAD8Aebn+fH//////z8AAAAAAAAAAOD///9/AAAAAAD8AGT8//H//////xpgAAAAAAAAAMD///8/AAAAAAD8AMT8//H/////fzggAAAAAAAAAID///8fAAAAAABwdAD8/////////zE4AAAAAAAAAID///8fAAAAAACwfwBD/////////zA/AAAAAAAAAAD+//8PAAAAAAD4fwAA/////////wAHAAAAAAAAAAD8//8DAAAAAAD8/2OA/////////4EAAAAAAAAAAADo//8DAAAAAAD8/+///////////wEAAAAAAAAAAADo/wkCAAAAAAD+//////z//////wEAAAAAAAAAAADYfwACAAAAAID///8///n//////wEAAAAAAAAAAACgfwAWAAAAAMD///9//+H//////wAAAAAAAAAAAAAgfwAAAAAAAMD///9//jPg////fwAAAAAAAAAAAAAAfgAAAAAAAOD//////H/A////PwEAAAAAAAAAAAAAfAAIAAAAAOD//////f/A/+f/BwAAAAAAAAAAAAAAfDBwAAAAAOD/////+X8A/sN/AAAAAAAAAAAAAAAA+DgAAwAAAOD/////+T8A/oB/AwAAAAAAAAAAAAAA4B8AAAAAAOD/////8x8AfoB/AAMAAAAAAAAAAAAAgPwAAAAAAOD/////8wcAPoD+AAEAAAAAAAAAAAAAAPgBAAAAAOD/////7wEAHAD+AQEAAAAAAAAAAAAAAMAAAAAAAOD/////PwAAHAD8AQQAAAAAAAAAAAAAAICAAgAAAMD/////HwMAGADgAAoAAAAAAAAAAAAAAADBfgAAAID//////wMAGABAAAAAAAAAAAAAAAAAAADy/wAAAID//////wEAIAAGAAwAAAAAAAAAAAAAAADw/wEAAAD//////wEAIAAIAAgAAAAAAAAAAAAAAADw/x8AAAD8+P///wAAAAAZYAAAAAAAAAAAAAAAAADg/z8AAAAAwP///wAAAAAbMAAAAAAAAAAAAAAAAADw/z8AAAAAwP//fwAAAAAWfAAAAAAAAAAAAAAAAAD4/38AAAAAwP//HwAAAAAcficAAAAAAAAAAAAAAAD8//8BAAAAwP//DwAAAAAYPiABAAAAAAAAAAAAAAD8//8DAAAAwP//BwAAAAA4vgEaAAAAAAAAAAAAAAD8//8/AAAAgP//BwAAAABwEBL+AAAAAAAAAAAAAAD8////AAAAAP//AwAAAABgAADwAQAAAAAAAAAAAAD8////AQAAAP//AwAAAADABADyAwEAAAAAAAAAAAD4////AQAAAP7/AwAAAAAAHADwBgQAAAAAAAAAAADw////AAAAAP7/BwAAAAAAAAQADAAAAAAAAAAAAADw//9/AAAAAP7/BwAAAAAAAAAAAAAAAAAAAAAAAADg//9/AAAAAP7/BwAAAAAAAICHAAAAAAAAAAAAAADg//8/AAAAAP//BwEAAAAAANDHAAAAAAAAAAAAAADA//8/AAAAAP//hwMAAAAAAPjHAQAAAAAAAAAAAAAA//8/AAAAAP//4QEAAAAAAPzfAQAAAAAAAAAAAAAA/v8/AAAAAP//4AEAAAAAAP7/AwAAAAAAAAAAAAAA/v8fAAAAAP5/wAAAAAAAgP//ByAAAAAAAAAAAAAA/v8fAAAAAP7/4AAAAAAA4P//D0AAAAAAAAAAAAAA/v8HAAAAAPz/4AAAAAAA8P//HwAAAAAAAAAAAAAA/v8AAAAAAPx/YAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/38AAAAAAPgfAAAAAAAA4P//PwAAAAAAAAAAAAAA/z8AAAAAAPAPAAAAAAAA4P//PwAAAAAAAAAAAAAA/x8AAAAAAPAHAAAAAAAA4B/+PwAAAAAAAAAAAAAA/w8AAAAAAPABAAAAAAAA4Af0HwAAAAAAAAAAAAAA/wMAAAAAAAAAAAAAAAAAAADwDwAIAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAADgDwAQAAAAAAAAAACA/wEAAAAAAAAAAAAAAAAAAADAAgBwAAAAAAAAAACAfwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAQAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABgAMAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAIADAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAgwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAADwAAAR4Pv4HAAAAAAAAAAAAAAAACAAAAAAAAAAA4P8/4P//////BwAAAAAAAAAAAAAAPwAAAAAAAADg//8//P///////wMAAAAAAAAAAACAewAAAADI/v////8///////////8BAAAAAAAAABAAeAAAAID///////////////////8DAAAAAAAe4P//fwAAAMD//////////////////38AAADA////////BwAAAPz//////////////////x8AAEDz//////8/AAAA8P///////////////////x8AABj///////8PAIAH/////////////////////38AAADA//////8/gPAD4P///////////////////wcAAAD+////////P4Dx/////////////////////w8AAAD8//////////////////////////////////8A/wMA/v//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////'), c => c.charCodeAt(0));
+  const list = [], total = weak ? 16000 : 34000;
+  for (let i = 0; i < total; i++) {
+    const y = 1 - 2 * (i + .5) / total, lat = Math.asin(y) * 180 / Math.PI, lon = ((i * 137.50776) % 360) - 180;
+    const k = Math.min(119, (90 - lat) / 1.5 | 0) * 240 + Math.min(239, (lon + 180) / 1.5 | 0);
+    const land = bits[k >> 3] >> (k & 7) & 1;
+    if (land || i % 9 === 0) list.push({ at: spot(lon, lat).toArray(), color: land ? (R() < .25 ? CREAM : AMBER) : 0x3b5d86, glow: land ? .55 + R() * .5 : .35 });
+  }
+  const holder = { ...earth, root: globe };
+  earth.wide = [dots(holder, list, pick(.021, .034))]; earth.routes = [];
+  const core = new T.Mesh(new T.SphereGeometry(RAD * .992, 64, 48), plain(earth, { color: pick(0x121019, 0xdde8ea) })); core.renderOrder = -2; globe.add(core);
+  const halo = new T.Mesh(new T.SphereGeometry(RAD * 1.16, 48, 32), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, side: T.BackSide, blending: pick(T.AdditiveBlending, T.NormalBlending), uniforms: { alpha: earth.alpha },
+    vertexShader: 'varying vec3 n, v; void main() { vec4 m = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(m.xyz); gl_Position = projectionMatrix * m; }',
+    fragmentShader: `uniform float alpha; varying vec3 n, v; void main() { float f = pow(clamp(dot(n, v), 0., 1.), 3.2); gl_FragColor = ${pick('vec4(vec3(1., .56, .34) * f * 1.5 * alpha, 1.)', 'vec4(.55, .74, .84, f * 1.5 * alpha)')}; }`
+  }));
+  globe.add(halo); earth.wide.push(halo);
+  // the route: raised arcs with a pulse that always travels from stop 1 to stop 4
+  for (let i = 0; i < 3; i++) {
+    const a = spot(...cities[i].at), b = spot(...cities[i + 1].at), lift = .03 + a.distanceTo(b) * .2;
+    const pts = Array.from({ length: 41 }, (_, k) => a.clone().lerp(b, k / 40).setLength(RAD * 1.004 + Math.sin(Math.PI * k / 40) * lift));
+    const curve = new T.CatmullRomCurve3(pts), arc = new T.Mesh(new T.TubeGeometry(curve, 60, .011, 6), new T.ShaderMaterial({
+      transparent: true, uniforms: { time, reach, gate, alpha: earth.alpha, leg: { value: i } },
+      vertexShader: 'varying float u; void main() { u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform float time, alpha, leg, reach, gate; varying float u; void main() { float gap = fract(time * .16 - (leg + u) / 3.6); vec3 k = mix(${pick('vec3(.95, .5, .28)', 'vec3(.75, .28, .13)')}, ${pick('vec3(1., .97, .9)', 'vec3(1., .72, .3)')}, smoothstep(.12, 0., gap)); float dim = mix(1., mix(.22, 1., step(leg + u, reach)), gate); gl_FragColor = ${pick('vec4(k * dim, alpha)', 'vec4(k, alpha * mix(.35, 1., dim))')}; }`
+    })); globe.add(arc); earth.wide.push(arc); earth.routes.push(curve);
+  }
+  cities.forEach(c => {
+    c.v = spot(...c.at, RAD * 1.006);
+    const m = new T.Mesh(new T.SphereGeometry(.028, 16, 12), plain(earth, { color: pick(0xffffff, 0x7a2d16) })); m.position.copy(c.v); globe.add(m); c.pin = m;
+    c.el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'city', textContent: c.name }));
+  });
+  earth.stops = [HOME, ...cities.map(c => c.at)].map(([lon, lat]) => new T.Quaternion().setFromEuler(new T.Euler(lat * Math.PI / 180, 0, 0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -lon * Math.PI / 180, 0))));
+  globe.position.z = -RAD; earth.root.add(globe);
+  dots(earth, Array.from({ length: pick(900, 0) }, () => { const v = new T.Vector3(jit(2), jit(2), jit(2)).setLength(14 + R() * 20); return { at: [v.x, v.y, -Math.abs(v.z) - 3], glow: .3 + R() * .6 }; }), .05);
+}
+
+// ---- 1: four cities at night, suggested rather than mapped
+const lit = (w, opt) => plain(w, { roughness: .8, metalness: .1, ...opt }, T.MeshStandardMaterial);
+const lights = w => { w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(.55, 1.5))); const a = new T.DirectionalLight(0xffc9a0, 2.6); a.position.set(-3, 4, 5); const b = new T.DirectionalLight(0x6cb2ff, 1.4); b.position.set(4, 2, -3); w.scene.add(a, b); };
+function city(w, o) {
+  const town = new T.Group(); town.rotation.y = o.yaw || 0; w.root.add(town); lights(w);
+  const h = { ...w, root: town }, list = [], cars = [], river = o.river, half = o.width, N0 = o.reach || 4;
+  for (let i = -21; i <= 21; i++) for (let j = -21; j <= 21; j++) {
+    const x = i * .19, z = j * .19, d = Math.hypot(x, z);
+    if (d > N0 || (Math.abs(x) < .36 && Math.abs(z) < .5) || Math.abs(z - river(x)) < half + .09 || (o.skip && o.skip(x, z))) continue;
+    for (const [a, b] of [[-.04, -.04], [.04, -.04], [-.04, .04], [.04, .04]]) {
+      if (R() < o.gaps + (o.thin || 0) * d) continue;
+      const tall = (Math.pow(R(), 4) * .26 * Math.exp(-d * .3) + R() * .08 + .04) * o.tall;
+      list.push([x + a, tall / 2, z + b, .066 - R() * .016, tall, .066 - R() * .016]);
+    }
+  }
+  boxes(h, list, 0);
+  const ground = new T.Mesh(new T.CircleGeometry(4.4, 64), plain(w, { color: pick(o.ground || 0x121117, o.dayGround || 0xe4d9c5) })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.004; ground.renderOrder = -3; town.add(ground);
+  const shape = new T.Shape(), at = i => -4.2 + i * .21, wide = x => half * (o.flare ? 1 + Math.max(0, x) * o.flare : 1);
+  for (let i = 0; i <= 40; i++) shape[i ? 'lineTo' : 'moveTo'](at(i), -river(at(i)) + wide(at(i))); for (let i = 40; i >= 0; i--) shape.lineTo(at(i), -river(at(i)) - wide(at(i)));
+  const water = new T.Mesh(new T.ShapeGeometry(shape), plain(w, { color: pick(0x17304c, 0x86b9d3) })); water.rotation.x = -Math.PI / 2; water.position.y = .016; /* just above the traffic, so no car drives across it */ water.renderOrder = -2; town.add(water);
+  for (let i = 0; i < (weak ? 500 : 1200); i++) {
+    const lane = (Math.floor(jit(42)) + .5) * .19, side = R() < .5 ? -1 : 1, axis = R() < .5 ? 1 : 2;
+    if (Math.abs(lane) < (axis === 1 ? .5 : .32)) continue;
+    cars.push({ at: axis === 1 ? [jit(6), .012, lane + side * .012] : [lane + side * .012, .012, jit(6)], axis, span: 3, speed: side * (.05 + R() * .05), color: side > 0 ? CREAM : 0xff7a48, glow: 1.3 });
+  }
+  dots(h, cars, .026);
+  // the building we fall into; its lid fades on approach
+  const hub = new T.Group(), size = new T.BoxGeometry(.46, .17, .8);
+  w.lid = new T.MeshBasicMaterial({ color: pick(0x2a2630, 0xfffaf2), transparent: true }); hub.add(new T.Mesh(size, w.lid));
+  hub.add(line(w, new T.EdgesGeometry(size), AMBER, 1)); hub.position.set(0, .085, -.28); w.root.add(hub);
+  // plain solid blocks for landmarks
+  return (blocks, color) => { const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), lit(w, { color }), blocks.length), e = new T.Object3D(); blocks.forEach((b, i) => { e.position.set(b[0], b[1], b[2]); e.scale.set(b[3], b[4], b[5]); e.rotation.z = b[6] || 0; e.updateMatrix(); m.setMatrixAt(i, e.matrix); }); m.frustumCulled = false; town.add(m); return town; };
+}
+// small names pinned to things in a scene: [chapter, element, where, parent]
+const tags = [], tag = (chapter, text, at, parent, below) => { const el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'city tag', textContent: text })); tags.push({ chapter, el, at: new T.Vector3(...at), parent, below }); return el; };
+const put = (w, town, geo, color, at, extra) => { const m = new T.Mesh(geo, lit(w, { color, ...extra })); m.position.set(...at); town.add(m); return m; };
+const box = (x, y, z) => new T.BoxGeometry(x, y, z), tubeOf = (r1, r2, h, n = 24, open) => new T.CylinderGeometry(r1, r2, h, n, 6, open);
+const roof = (w, h, d) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; };
+{ // Asyut: a wide Nile and fields around a small, low city
+  const river = x => .95 + .14 * Math.sin(x * .9), w = worlds[6], add = city(w, { river, width: .26, yaw: 1.15, gaps: .12, thin: .2, tall: .75, reach: 3.2, ground: 0x121411, dayGround: 0xd9dbb8, skip: (x, z) => Math.hypot(x + .5, z - .4) < .2 || (Math.abs(x - .45) < 1.05 && z < -1.02 && z > -1.75) || (Math.abs(x - .1) < .09 && Math.abs(z - river(x)) < .5) });
+  const fields = []; for (let i = 0; i < 420; i++) { const x = jit(8), z = river(x) + (R() < .5 ? -1 : 1) * (.42 + R() * 2.4), d = Math.hypot(x, z); if (d > 4.1 || d < 1.5) continue; fields.push([x, .004, z, .2 + R() * .2, .006, .1 + R() * .12]); }
+  const town = add(fields, pick(0x2c5a3a, 0x86ad63)), stone = pick(0xcdb393, 0xd2b48c), warm = { emissive: pick(0x2c1c0e, 0x000000) };
+  // the barrage: a road on a long row of arches, with a gatehouse at each bank
+  const bx = .1, bz = river(bx), len = .6; put(w, town, box(.07, .022, len), stone, [bx, .085, bz], warm);
+  for (const side of [-1, 1]) put(w, town, box(.008, .016, len), stone, [bx + side * .033, .102, bz], warm);
+  for (let i = 0; i <= 14; i++) put(w, town, box(.085, .08, .013), stone, [bx, .04, bz + (i / 14 - .5) * (len - .04)], warm);
+  for (let i = 0; i < 14; i++) { const arch = new T.Mesh(new T.TorusGeometry(.0135, .004, 6, 14, Math.PI), lit(w, { color: stone, ...warm })); arch.rotation.y = Math.PI / 2; arch.position.set(bx + .04, .06, bz + ((i + .5) / 14 - .5) * (len - .04)); town.add(arch); }
+  for (const end of [-1, 1]) for (const side of [-1, 1]) { put(w, town, box(.034, .16, .034), stone, [bx + side * .036, .08, bz + end * len / 2], warm); put(w, town, box(.044, .014, .044), stone, [bx + side * .036, .163, bz + end * len / 2], warm); }
+  const foam = new T.Mesh(new T.PlaneGeometry(.1, .48), plain(w, { color: 0xffffff, opacity: pick(.28, .6) })); foam.rotation.x = -Math.PI / 2; foam.position.set(bx - .09, .018, bz); town.add(foam);
+  // a mosque with one tall minaret
+  const mx = -.5, mz = .4, white = pick(0xe6d6bd, 0xf3e8d3); put(w, town, box(.2, .08, .17), white, [mx, .04, mz], warm); put(w, town, tubeOf(.05, .052, .03), white, [mx, .095, mz], warm); put(w, town, new T.SphereGeometry(.05, 28, 14, 0, TAU, 0, Math.PI / 2), pick(0x6fae98, 0x5f9d86), [mx, .11, mz], warm);
+  put(w, town, box(.036, .16, .036), white, [mx + .1, .08, mz + .085], warm); put(w, town, tubeOf(.014, .016, .2), white, [mx + .1, .26, mz + .085], warm); for (const y of [.25, .34]) put(w, town, tubeOf(.024, .018, .012), white, [mx + .1, y, mz + .085], warm); put(w, town, new T.ConeGeometry(.015, .07, 20), pick(0x6fae98, 0x5f9d86), [mx + .1, .395, mz + .085], warm);
+  // the western mountain, with the Durunka monastery stepping up its side
+  const hill = new T.PlaneGeometry(2.1, .8, 60, 22), hp = hill.attributes.position, rise = (x, v) => { const edge = smooth(1.05, .72, Math.abs(x)), face = smooth(-.4, -.02, v) * smooth(.4, .28, v); return edge * face * (.34 + .05 * Math.sin(x * 5.2) + .03 * Math.sin(x * 13 + v * 9)) + edge * face * .02 * Math.sin(x * 31 + v * 23); };
+  for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), v = hp.getY(i); hp.setXYZ(i, x, rise(x, v), -v); } // v runs away from us once flipped
+  { const index = hill.index.array; for (let i = 0; i < index.length; i += 3) { const a = index[i]; index[i] = index[i + 1]; index[i + 1] = a; } } hill.computeVertexNormals();
+  put(w, town, hill, pick(0x6b5038, 0xd6b487), [.45, 0, -1.38], { flatShading: true, side: T.DoubleSide });
+  for (const [x, v, a, h] of [[-.2, -.29, .16, .07], [-.05, -.25, .15, .09], [.1, -.27, .14, .07], [-.13, -.19, .13, .07], [.03, -.16, .14, .08], [.17, -.19, .1, .06]]) { const y = rise(x, v); put(w, town, box(a, h, .07), pick(0xe2cba8, 0xf4e6cc), [.45 + x, y + h / 2 - .02, -1.38 - v], warm);
+    for (let k = 0; k < 4; k++) { const m = new T.Mesh(box(.01, .018, .002), plain(w, { color: pick(0xffdf9c, 0x6b5a48) })); m.position.set(.45 + x + (k - 1.5) * a * .22, y + h / 2 - .015, -1.38 - v + .036); town.add(m); } }
+  for (const x of [-.04, .1]) { const y = rise(x, -.13); put(w, town, box(.026, .15, .026), pick(0xe2cba8, 0xf4e6cc), [.45 + x, y + .06, -1.25], warm); put(w, town, new T.SphereGeometry(.018, 16, 10), pick(0xc98a5a, 0xb8764a), [.45 + x, y + .145, -1.25], warm); }
+  // feluccas
+  for (const [x, off, turn] of [[-.35, .08, -.45], [.5, -.1, -.85], [.85, .08, -.5], [-.85, -.06, -.8]]) { const g = new T.Group(); g.position.set(x, .016, river(x) + off); g.rotation.y = turn; g.scale.setScalar(1.7); town.add(g);
+    const hull = put(w, g, new T.SphereGeometry(.03, 16, 8, 0, TAU, Math.PI / 2, Math.PI / 2), pick(0x8a5a3a, 0x7a4a2c), [0, .012, 0]); hull.scale.set(1.5, .5, .5);
+    const cloth = new T.Shape(); cloth.moveTo(-.035, 0); cloth.lineTo(.03, .012); cloth.lineTo(.012, .11); put(w, g, new T.ShapeGeometry(cloth), 0xfff6e6, [0, .014, 0], { side: T.DoubleSide, emissive: pick(0x4a3c2c, 0x000000) }); }
+}
+{ // Cairo: dense, with the Nile through it and three pyramids at the edge
+  const w = worlds[7], town = city(w, { river: x => .78 + .1 * Math.sin(x * 1.1), width: .2, yaw: .9, gaps: .02, tall: .8, skip: (x, z) => x > -1.03 && x < .77 && z > 1.12 && z < 2.1 })([[-.13, .002, 1.61, 1.7, .006, .94]], pick(0x4a3a28, 0xe9d3a4));
+  for (const [x, z, r] of [[-.6, 1.47, .34], [-.01, 1.62, .31], [.45, 1.76, .19]]) { const p = new T.Mesh(new T.ConeGeometry(r, r * .95, 4), lit(w, { color: pick(0xd9a066, 0xc98d4c), flatShading: true })); p.rotation.y = Math.PI / 4; p.position.set(x, r * .475, z); town.add(p); }
+
+  // Cairo Tower on its island in the Nile
+  const x = -.42, z = .78 + .1 * Math.sin(x * 1.1), isle = put(w, town, new T.CylinderGeometry(.1, .1, .014, 40), pick(0x3f6b3c, 0x7fae63), [x, .015, z]); isle.scale.x = 2.6;
+  put(w, town, tubeOf(.05, .06, .03), 0xc9a27a, [x, .025, z]);
+  put(w, town, tubeOf(.017, .028, .5), 0xf2d3a8, [x, .28, z], { emissive: pick(0x7a4a20, 0x000000) });
+  const lattice = line(w, new T.WireframeGeometry(new T.CylinderGeometry(.021, .034, .5, 12, 16, true)), 0xffc078, pick(.8, .3)); lattice.position.set(x, .28, z); town.add(lattice);
+  put(w, town, tubeOf(.046, .019, .05), 0xffd9a0, [x, .555, z], { emissive: pick(0x9a5a20, 0x000000) }); put(w, town, tubeOf(.03, .034, .035), 0xf2d3a8, [x, .597, z], { emissive: pick(0x7a4a20, 0x000000) }); put(w, town, tubeOf(.002, .006, .13, 8), 0xffffff, [x, .68, z]);
+
+}
+{ // Gdansk: the river opens to the port, lined with cranes
+  const river = x => .8 + .1 * Math.sin(x * 1.4), w = worlds[8], cranes = [];
+  const add = city(w, { river, width: .13, flare: .55, yaw: .35, gaps: .16, tall: .9, skip: (x, z) => (x > .5 && Math.abs(z - river(x)) < .13 * (1 + x * .55) + .2) || (x > -.42 && x < .74 && z > .36 && z < .8) || Math.hypot((x + .66) / 1.3, z - .12) < .27 });
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const x = .75 + i * .3, z = river(x) + s * (.13 * (1 + x * .55) + .07); cranes.push([x - .03, .11, z, .012, .22, .012], [x + .03, .11, z, .012, .22, .012], [x, .22, z, .08, .014, .014], [x, .225, z - s * .06, .014, .012, .24], [x, .27, z, .01, .1, .01]); }
+  const town = add(cranes, 0xff8a52), brick = 0xb0573a, tiles = 0x7c3626;
+  // St. Mary's: a huge brick church with a blunt square tower
+  const cx = -.66, cz = .12; put(w, town, box(.42, .17, .15), brick, [cx, .085, cz]); const nave = put(w, town, roof(.17, .1, .42), tiles, [cx, .17, cz]); nave.rotation.y = Math.PI / 2;
+  put(w, town, box(.2, .16, .3), brick, [cx + .06, .08, cz]); put(w, town, roof(.2, .09, .3), tiles, [cx + .06, .16, cz]);
+  put(w, town, box(.12, .42, .12), brick, [cx - .22, .21, cz]); put(w, town, roof(.12, .05, .12), tiles, [cx - .22, .42, cz]);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) put(w, town, new T.ConeGeometry(.012, .06, 8), 0x5f8f7a, [cx - .22 + a * .054, .45, cz + b * .054]);
+
+  // the Zuraw: a medieval port crane, dark timber between two brick towers
+  const zx = -.2, zz = river(zx) - .22; for (const a of [-1, 1]) { put(w, town, tubeOf(.045, .048, .17), brick, [zx + a * .075, .085, zz]); put(w, town, new T.ConeGeometry(.054, .06, 24), tiles, [zx + a * .075, .2, zz]); }
+  put(w, town, box(.09, .27, .1), 0x4d3527, [zx, .135, zz]); put(w, town, box(.08, .1, .1), 0x5a3f2e, [zx, .235, zz + .07]); const top = put(w, town, roof(.1, .07, .2), 0x3b2a20, [zx, .285, zz + .035]); top.rotation.y = 0;
+  line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([zx, .19, zz + .11, zx, .02, zz + .11], 3)), CREAM, .9); town.add(w.root.children.pop());
+
+  // merchants' houses, tall and narrow, one gable each
+  [0xd9a441, 0xc8664a, 0xe8dcc6, 0x6f9a8d, 0xd98a5c, 0x8ea6bd, 0xe0c27a, 0xb5533c, 0xdfe3d2].forEach((color, i) => { const x = .0 + i * .074, z = river(x) - .2, h = .13 + (i * 7 % 5) * .012; put(w, town, box(.066, h, .1), color, [x, h / 2, z], { emissive: pick(0x2a1408, 0x000000) }); put(w, town, roof(.066, .06, .1), tiles, [x, h, z]);
+    for (let r = 0; r < 3; r++) for (const a of [-1, 1]) { const m = new T.Mesh(box(.012, .018, .002), plain(w, { color: pick(0xffdf9c, 0x4c5a68) })); m.position.set(x + a * .015, .035 + r * .036, z + .051); town.add(m); } });
+
+}
+{ // Dublin: the Liffey, its bridges and one very thin spire
+  const river = x => .62 + .16 * Math.sin(x * 1.25), bridges = [];
+  const add = city(worlds[1], { river, width: .09, yaw: 0, gaps: .12, tall: .85, skip: (x, z) => (Math.abs(x - .3) < .24 && Math.abs(z - .47) < .12) || Math.hypot(x - 1.32, z - 1.12) < .24 || z < -.95 && z > -2.5 && Math.abs(x + .33 - (z + 1.4) * .38) < .3 });
+  const strip = new T.Mesh(new T.PlaneGeometry(.15, 1.35), plain(worlds[1], { color: pick(0x2b2c34, 0x8d8b8a) })); strip.rotation.set(-Math.PI / 2, 0, -Math.atan(.38)); strip.rotation.order = 'YXZ'; strip.rotation.set(-Math.PI / 2, Math.atan(.38), 0); strip.position.set(-.43, .003, -1.66); worlds[1].root.add(strip);
+  const lamps = []; for (let i = 0; i <= 18; i++) { const q = i / 18 - .5; for (const side of [-1, 0, 1]) { const z = -1.66 - q * 1.35 * .935, x = -.43 - q * 1.35 * .355; if (side || i % 2) lamps.push({ at: [x + side * .078, .008, z], color: side ? 0xffd28a : 0xffffff, glow: side ? 1 : .7 }); } }
+  dots(worlds[1], lamps, .028);
+  for (let i = -6; i <= 6; i++) if (i !== 1) bridges.push([i * .57 + .1, .018, river(i * .57 + .1), .05, .012, .24]);
+  add([...bridges], pick(0xe8d8c4, 0xb9a58c)); add([[-.42, .42, .28, .012, .84, .012]], pick(0xe8d8c4, 0x77838f));
+  const w = worlds[1], town = w.root;
+  // Samuel Beckett Bridge: a harp lying on its side
+  const bx = .82, bz = river(bx), white = { emissive: pick(0x3a3a40, 0x000000) }; put(w, town, box(.06, .012, .34), 0xf4f1ea, [bx, .03, bz], white);
+  const mast = new T.CatmullRomCurve3([[bx, .03, bz + .1], [bx, .12, bz + .115], [bx, .22, bz + .07], [bx, .3, bz - .02]].map(p => new T.Vector3(...p))); put(w, town, new T.TubeGeometry(mast, 30, .009, 8), 0xffffff, [0, 0, 0], white);
+  const strings = []; for (let i = 0; i < 16; i++) { const p = mast.getPoint(.35 + i / 15 * .65); strings.push(p.x, p.y, p.z, bx, .036, bz + .03 - i * .0125); } for (let i = 0; i < 5; i++) { const p = mast.getPoint(.5 + i * .12); strings.push(p.x, p.y, p.z, bx, .036, bz + .16); }
+  line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(strings, 3)), 0xffffff, .7);
+
+  // the Custom House and its green dome
+  const hx = .3, hz = .47, stone = 0xd8cdb8; put(w, town, box(.36, .07, .09), stone, [hx, .035, hz], { emissive: pick(0x2c2012, 0x000000) }); put(w, town, box(.09, .09, .11), stone, [hx, .045, hz], { emissive: pick(0x2c2012, 0x000000) }); put(w, town, tubeOf(.026, .028, .07), stone, [hx, .125, hz], { emissive: pick(0x2c2012, 0x000000) });
+  put(w, town, new T.SphereGeometry(.032, 24, 12, 0, TAU, 0, Math.PI / 2), 0x6fae98, [hx, .16, hz], { emissive: pick(0x10261f, 0x000000) }); put(w, town, tubeOf(.002, .004, .04, 8), 0xffffff, [hx, .21, hz]);
+  // the Ha'penny Bridge
+  const px0 = -.19, pz = river(px0), arch = new T.CatmullRomCurve3([-1, -.5, 0, .5, 1].map(k => new T.Vector3(px0, .02 + .05 * (1 - k * k), pz + k * .125))); put(w, town, new T.TubeGeometry(arch, 24, .009, 8), 0xffffff, [0, 0, 0], white);
+  // Poolbeg: two striped chimneys by the bay
+  for (const [x, z, h] of [[1.27, 1.08, .56], [1.38, 1.17, .56]]) { put(w, town, tubeOf(.021, .027, h * .72), 0xcfc8bf, [x, h * .36, z]); [0xd5402b, 0xf2ede4, 0xd5402b].forEach((c, i) => put(w, town, tubeOf(.0205 - i * .0008, .0212 - i * .0008, h * .094), c, [x, h * (.767 + i * .094), z], { emissive: i === 1 ? 0x222222 : 0x3a0c06 })); const m = new T.Mesh(new T.SphereGeometry(.007, 10, 8), plain(w, { color: 0xff5a40 })); m.position.set(x, h + .01, z); town.add(m); }
+
+}
+
+// ---- journeys: a train down the Nile valley, then two flights
+const near = { value: 0 }, valley = new T.Group(), train = new T.Group(), plane = new T.Group(), lander = new T.Group();
+// from high over the bay, a banked turn left, then down to the runway
+const glide = new T.CatmullRomCurve3([[1.75, 2.75, 3.1], [.95, 2.3, 3.35], [.2, 1.45, 2.5], [.02, .62, .75], [-.2, .13, -.85], [-.33, .035, -1.4], [-.56, .035, -2.0]].map(p => new T.Vector3(...p)), false, 'centripetal');
+{
+  const w = earth, own = { ...earth, root: globe, alpha: near };
+  w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(1.1, 1.7))); const sun = new T.DirectionalLight(0xffd9b8, 3); sun.position.set(-3, 3, 5); w.scene.add(sun);
+  globe.add(valley, train, plane);
+  const path = (pts, r) => new T.CatmullRomCurve3(pts.map(p => spot(...p, RAD * r)));
+  // the ground: a night map painted from real coastlines, wide and coarse first, then the Nile in detail
+  const nile = [[32.9, 22.6], [32.9, 24.09], [32.6, 25.3], [32.72, 26.16], [31.75, 26.5], [31.3, 27.2], [30.86, 27.73], [30.78, 28.1], [31.1, 29.07], [31.28, 29.85], [31.24, 30.1]];
+  const arms = [nile, [[31.24, 30.1], [30.9, 30.6], [30.45, 31.1], [30.37, 31.46]], [[31.24, 30.1], [31.25, 30.6], [31.6, 31.1], [31.82, 31.5]]];
+  const lonlat = arms.map(a => new T.CatmullRomCurve3(a.map(p => new T.Vector3(...p, 0))));
+  const rings = text => text.split('|').map(r => { const n = r.split(' ').map(Number), out = []; let x = 0, y = 0; for (let i = 0; i < n.length; i += 2) out.push([x += n[i], y += n[i + 1]]); return out; });
+  const ground = (text, q, [x0, y0, x1, y1], size, fine, radius, order) => {
+    const c = document.createElement('canvas'), k = size / (x1 - x0); c.width = size; c.height = Math.round((y1 - y0) * k);
+    const g = c.getContext('2d'), X = x => (x - x0) * k, Y = y => (y1 - y) * k; g.lineJoin = g.lineCap = 'round';
+    g.fillStyle = pick('#0d1b2c', '#a8d0de'); g.fillRect(0, 0, c.width, c.height);
+    const shore = new Path2D(); rings(text).forEach(r => { r.forEach((p, i) => shore[i ? 'lineTo' : 'moveTo'](X(p[0] / q), Y(p[1] / q))); shore.closePath(); });
+    for (const [w, a] of [[.5, .1], [.26, .14], [.1, .2]]) { g.lineWidth = w * k; g.strokeStyle = pick(`rgba(74,132,190,${a})`, `rgba(240,250,252,${a * 1.6})`); g.stroke(shore); }
+    g.save(); g.clip(shore, 'evenodd'); g.fillStyle = pick('#33251b', '#ecd9b6'); g.fillRect(0, 0, c.width, c.height);
+    if (fine) {
+      g.lineWidth = .012 * k; // dunes
+      for (let i = 0; i < 150; i++) { g.strokeStyle = pick(`rgba(226,164,108,${.05 + (i % 5 === 0) * .07})`, `rgba(150,96,48,${.1 + (i % 5 === 0) * .1})`); g.beginPath(); for (let x = x0; x <= x1; x += .06) { const y = y0 + i * .075 + Math.sin(x * 1.7 + i * .13) * .16 + Math.sin(x * 4.1 + i * .31) * .04; g[x === x0 ? 'moveTo' : 'lineTo'](X(x), Y(y)); } g.stroke(); }
+      const stroke = (w, color) => { g.lineWidth = w * k; g.strokeStyle = color; lonlat.forEach(a => { g.beginPath(); a.getPoints(120).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.y))); g.stroke(); }); };
+      const fan = new Path2D(); [[31.24, 30.05], [30.85, 30.35], [30.3, 30.8], [29.9, 31.2], [30.3, 31.6], [31.1, 31.7], [31.9, 31.6], [32.2, 31.1], [31.8, 30.65], [31.45, 30.25]].forEach((p, i) => fan[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); fan.closePath();
+      stroke(.46, pick('rgba(52,92,58,.35)', 'rgba(150,184,104,.4)')); stroke(.32, pick('rgba(56,112,66,.6)', 'rgba(134,176,92,.7)'));
+      g.strokeStyle = pick('rgba(52,92,58,.45)', 'rgba(150,184,104,.5)'); g.lineWidth = .22 * k; g.stroke(fan); g.fillStyle = pick('#35673f', '#8fb868'); g.fill(fan);
+      g.beginPath(); g.ellipse(X(30.75), Y(29.35), .24 * k, .16 * k, 0, 0, TAU); g.fill();
+      stroke(.22, pick('#3b7347', '#83b05c')); stroke(.105, pick('#2b6aa8', '#4f9ccb')); stroke(.062, pick('#5aa9f0', '#2f83bd'));
+    }
+    g.restore(); g.lineWidth = (fine ? .018 : .1) * k; g.strokeStyle = fine ? pick('rgba(240,186,132,.75)', 'rgba(140,92,52,.7)') : pick('rgba(200,150,105,.35)', 'rgba(150,104,66,.35)'); g.stroke(shore);
+    if (fine) {
+      g.textAlign = 'center'; g.fillStyle = pick('rgba(236,212,186,.5)', 'rgba(104,70,40,.6)'); g.font = `italic 500 ${.17 * k}px Geist, sans-serif`;
+      for (const [t, x, y] of [['Western Desert', 29.2, 28.35], ['Eastern Desert', 32.25, 28.3], ['Sinai', 33.75, 29.45], ['Red Sea', 34.5, 27.1]]) g.fillText(t, X(x), Y(y));
+      const f = .8 * k; g.globalCompositeOperation = 'destination-out'; // melt the edges into the coarse map
+      for (const [a, b, d, e, r] of [[0, 0, f, 0, [0, 0, f, c.height]], [c.width, 0, c.width - f, 0, [c.width - f, 0, f, c.height]], [0, 0, 0, f, [0, 0, c.width, f]], [0, c.height, 0, c.height - f, [0, c.height - f, c.width, f]]]) { const m = g.createLinearGradient(a, b, d, e); m.addColorStop(0, '#000'); m.addColorStop(1, 'transparent'); g.fillStyle = m; g.fillRect(...r); }
+    }
+    const geo = new T.PlaneGeometry(1, 1, 72, 72), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, ...spot(x0 + (p.getX(i) + .5) * (x1 - x0), y0 + (p.getY(i) + .5) * (y1 - y0), RAD * radius));
+    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+    const m = new T.Mesh(geo, plain(w, { map: tex, depthWrite: false })); m.renderOrder = order; valley.add(m);
+  };
+  ground('346 357 -7 -5 1 -1 0 -1 -10 -4 -5 1 -2 4 4 0 1 0 1 3 8 0|237 357 5 -3 8 0 8 0 -1 -2 6 1 -1 -3 -15 -1 0 2 -12 2|155 382 -3 -8 1 -3 -2 -5 -8 4 -5 1 -14 5 2 5 11 -1 11 1|92 412 6 -7 -1 -13 -5 0 -4 -3 -4 3 0 12 -2 6 5 -1|96 422 -4 -8 -4 2 -3 7 2 3 7 4|127 556 -6 -8 -11 6 -1 4 10 2 5 0|0 537 2 -4 3 -4 12 -2 -1 -6 -6 -3 4 -5 -9 -5 -5 0|650 560 0 -307 -5 -1 -16 0 -14 -1 -19 3 -11 2 -11 1 -4 13 -5 1 -8 -1 -10 -5 -12 3 -10 8 -10 3 -6 9 -8 13 -5 -1 -7 3 -3 -4 -6 1 2 -5 -1 -2 3 -7 4 -9 5 -2 2 -4 7 -4 0 -4 -1 -4 1 -3 3 -3 2 -3 1 -2 -1 7 3 5 3 1 3 -3 0 -6 -2 -6 2 -4 2 1 0 -3 8 2 8 0 6 -1 7 7 7 6 7 7 3 3 1 -1 -1 -4 -1 -2 1 -8 4 -7 6 -3 7 -2 6 -1 5 -6 2 -3 4 -2 0 -2 -4 -6 -1 -3 -4 -3 -4 -7 -5 1 -2 -3 -1 -5 1 -6 -1 -2 -5 0 -6 -3 -1 -5 -2 -2 -6 0 -4 -3 0 -4 -5 -3 -6 1 -6 -3 -5 0 -7 -3 -2 -5 0 -3 -10 -4 -16 -5 -9 -7 -5 -1 -3 1 -5 -4 -7 -2 -8 -1 -3 0 -2 -3 -3 0 -1 -3 -5 0 -3 -1 -7 0 -3 6 1 6 -2 3 -2 7 -3 4 2 1 -1 4 1 2 0 4 -1 5 -4 3 0 4 -5 3 -6 9 -3 8 -7 7 -4 1 -7 10 -1 7 1 6 -6 11 -5 4 -5 2 -3 6 0 2 -3 5 -3 2 -3 8 -7 8 -5 7 -5 0 2 5 0 4 2 4 -1 1 -3 -4 -2 -8 -2 -5 -3 -2 -3 4 -5 4 -7 15 -1 -1 4 -11 6 -10 8 -16 4 -5 3 -6 9 -11 -2 -1 0 -7 12 -9 2 -2 3 -10 -2 -2 1 -10 4 -12 4 -2 5 -4 6 -12 3 -9 5 -5 14 -9 5 -6 6 -6 3 -3 5 -3 2 -3 0 -4 -6 -3 4 -2 4 -2 2 -4 4 -5 5 0 10 3 10 1 9 3 5 1 4 2 5 0 4 0 4 2 6 1 4 3 4 0 0 -3 -1 -5 0 -6 -2 -3 -2 -11 -5 -11 -6 -13 -9 -15 -9 -11 -11 -13 -10 -9 -15 -9 -10 -8 -2 -3 -337 0 1 3 2 7 -2 2 3 11 2 8 -4 6 -5 2 -2 5 -2 1 0 3 -10 -4 -4 1 -4 -3 -8 1 -5 6 -4 7 -7 7 -7 0 -9 0 -8 -2 -8 -2 -11 -4 0 305 5 3 10 3 17 2 16 1 5 -2 10 4 10 0 4 -2 7 0 11 5 7 -2 0 -5 8 4 1 -2 -5 -5 0 -5 3 -2 -1 -9 -6 -5 1 -5 6 0 2 -5 4 -2 12 -3 4 1 8 -2 13 -4 5 -9 9 -2 14 -4 11 -5 5 2 5 5 -3 8 3 4 8 5 6 1 14 -2 3 -4 4 0 3 -2 10 -1 3 -3 13 0 10 -3 9 -3 5 -1 8 3 4 3 9 1 7 -2 3 -5 2 4 8 -3 8 0 5 2 3 3 -1 1 3 5 2 7 1 3 4 8 5 7 -1 8 2 4 -3 5 4 4 -6 -1 -9 2 -7 -6 -15 -1 -8 5 -11 1 -2 -4 -7 -2 -10 6 -11 0 -6 10 -7 5 5 8 -6 5 11 9 15 1 4 7 19 -1 12 6 12 3 17 0 17 -7 14 -4 12 2 9 -1 12 5 1 5 -2 6 -6 4 -6 1 -3 3 -13 9 -12 4 -8 5 7 2 8 8 -5 4 14 4 0 3 -9 -2 -8 -1 -6 -3 -10 -1 -8 -3 0 -6 5 -3 10 1 -2 -4 -11 -2 -13 -5 -6 2 2 4 -10 3 1 2 10 4 -3 2 -16 2 0 4 -10 -1 -3 -6 -8 -7 0 -3 -5 -2 -3 1 -2 -12 -6 -4 -3 -7 3 -6 1 -4 9 -3 -2 -2 -12 -1 -4 -3 -8 -5 -4 4 1 2 -7 1 -5 0 -12 -2 7 -6 -5 -1 -6 0 -5 5 -2 -2 3 -6 5 -5 -4 -2 5 -5 5 -3 0 -5 -9 2 3 -5 -6 -1 4 -9 -7 0 -8 4 -4 8 -2 7 -4 5 -5 5 0 3 -2 1 0 2 -6 4 -1 4 1 7 1 3 -1 2 -2 1 -3 3 -5 2 -9 3 -6 4 -9 3 -8 7 2 1 -5 4 0 4 -6 1 -3 -4 -3 3 0 4 2 1 -8 1 -8 -3 1 -5 -1 -3 3 -5 9 -5 5 -8 11 -8 8 0 3 -3 -3 -2 9 -3 7 -3 9 -5 1 -2 -2 -4 -6 5 -8 1 -4 -6 7 -4 -1 -5 -5 -1 -5 -8 -4 -1 0 3 2 6 2 2 -4 5 -3 5 -4 2 -3 4 -6 2 -5 4 -7 1 -8 4 -9 7 -7 5 -3 10 -5 1 -8 4 -5 -2 -6 -4 -4 -1 -9 -6 -19 3 -15 -3 -1 -6 0 -6 -9 -7 -13 -2 -1 -3 -6 -6 -1 -2 0 -10 1 -2 -1 0 0 110 13 4 3 8 9 2 8 2 5 3 9 15 14 4 8 0 2 2 8 0 2 -2 7 5 -2 4 -1 6 -4 5 0 5 21 0 -6 -5 3 -5 0 -4 10 -2 0 -4 11 2 5 3 11 -4 5 -3 7 3 16 4 12 4 10 -2 1 -3 10 0 2 5 14 3 -2 8 -66 0 -4 -6 -12 0 -2 6|491 413 5 -7 5 -1 3 -2 -8 -1 -2 -8 -2 -4 -3 -2 0 -5 3 -7 9 -2 7 -5 15 -2 15 3 1 2 -2 7 2 11 -8 3 3 7 -7 0 2 9 10 -3 8 4 -7 6 -3 5 -8 -2 -1 -8 -3 7 -1 2 3 4 -2 4 -12 3 -4 9 -6 3 0 3 10 -1 0 7 9 2 8 -1 2 9 -2 7 -10 -1 -8 2 -12 -4 -9 -2 -5 -6 -9 -2 -10 -10 9 -9 -1 -7 11 -12', 10, [0, 0, 65, 56], 1024, false, .9975, -1.6);
+  ground('3700 3400 0 -846 0 1 -1 1 -2 1 0 1 0 1 -1 2 -1 2 -2 2 -1 1 -3 1 -1 0 -4 6 -2 3 -3 0 0 -1 1 -1 0 -1 -1 -1 -1 0 -3 2 -2 1 -3 3 0 1 -1 1 1 2 -1 0 -1 1 -2 3 0 2 1 2 2 2 1 2 1 3 -1 3 0 2 -3 3 -3 1 -3 1 -4 0 -4 1 -2 3 -6 14 -2 3 -5 5 -7 17 -8 13 -5 5 -6 5 -2 2 -2 5 -3 4 -2 7 -2 -1 -1 1 -2 4 -7 5 -8 9 -3 5 0 1 0 1 0 1 1 1 0 1 0 1 -3 4 -8 9 -5 2 -1 1 -2 3 -3 4 -3 3 -4 6 -1 2 0 2 0 4 -1 2 -1 1 -3 3 -2 3 -2 6 -3 3 -3 1 -1 1 0 1 -1 2 -1 3 -1 2 -5 5 -1 2 -1 1 -2 1 -5 3 -1 0 -1 1 2 1 2 1 2 1 1 -1 -1 1 0 1 -1 1 -3 0 -1 0 -1 0 -1 1 0 1 -1 0 -2 0 -1 0 -1 1 -5 3 -1 -1 -1 0 -1 0 1 -1 -1 0 -1 1 -1 0 -1 0 -1 -1 -4 0 0 -1 -1 0 0 -1 -1 0 -1 0 -1 0 -2 0 -2 0 -1 -1 -1 1 1 0 0 1 -1 1 1 1 1 0 0 1 -1 0 -1 0 -2 -1 1 0 0 -1 -1 0 -1 -1 -1 -2 0 1 -1 0 1 0 0 1 1 1 1 0 0 1 -2 0 -1 0 0 -2 -1 1 -1 0 0 -1 0 1 0 1 -1 0 0 -1 -1 1 -1 0 -1 0 -1 1 0 1 -1 1 -1 0 0 -1 -2 1 0 -1 0 -1 -1 -1 -2 -1 0 -1 2 -1 0 -1 -1 0 0 -1 -1 1 -1 -2 0 -1 -1 -1 -2 0 1 0 0 1 -1 0 0 2 0 1 0 3 -1 0 -3 -1 1 2 -1 0 2 2 1 1 1 0 0 1 1 1 1 0 -1 1 1 1 1 0 -1 0 0 -1 1 0 1 0 1 0 0 1 0 1 -1 0 0 1 1 1 1 0 0 2 0 4 1 0 1 -1 0 1 0 1 -1 -1 -1 1 3 1 1 4 2 3 1 5 2 3 1 3 0 1 3 5 0 4 -1 5 -1 4 2 7 1 3 1 2 0 1 2 3 0 1 -1 1 0 1 1 3 0 1 -2 0 0 1 2 2 2 4 0 5 -1 2 0 2 1 1 1 2 2 9 1 2 1 2 0 1 0 1 1 1 2 1 0 2 -1 2 1 1 1 0 0 1 0 1 -1 2 1 1 1 1 1 9 1 3 2 4 0 1 -2 2 -2 0 0 1 -1 0 0 -1 -1 -1 -1 -2 -1 -1 -1 -1 0 -1 -1 0 -1 0 -1 -1 -1 0 -1 -1 -1 -1 0 -1 -1 -1 0 -1 -2 0 1 0 0 -1 -1 0 0 -1 -1 0 1 -1 -1 0 0 -1 -1 -1 -2 -3 -1 -1 -1 0 0 -1 -1 0 0 -1 -2 -1 2 -2 -1 -1 -1 -2 0 -1 0 -5 -1 -1 -1 -1 -1 -1 0 -1 0 -1 -1 -1 -1 -2 -1 -1 1 -2 -1 -6 1 0 1 -2 0 -1 -1 -1 0 -1 -1 0 -3 -1 0 -1 0 -1 0 -1 0 -2 1 -6 -3 -1 0 -1 0 -1 1 -1 0 -2 -1 -1 1 -1 0 -1 -1 0 0 -1 0 -1 1 0 -1 -1 0 -1 0 -1 -1 0 0 -2 -3 -3 -1 -4 -4 -6 -1 -3 -1 0 1 -3 -1 -2 -2 -2 -2 -2 1 0 -2 -1 -1 -1 -1 -5 0 -1 -1 -1 0 -1 -2 -3 0 -1 0 -2 0 -1 0 -1 1 -1 0 -1 -1 -2 1 -1 1 -2 1 -1 1 -1 0 -1 0 -1 0 -2 -1 -3 -1 -3 1 -3 -1 -7 1 0 -3 -1 -1 0 0 -1 -1 -1 0 -1 -1 0 -1 -2 -1 0 -1 0 -1 0 -1 -1 1 0 -1 -2 -1 -3 -1 -1 -1 0 0 1 -1 0 -1 0 -1 -2 -1 -2 1 -1 -1 -1 -2 -1 -1 0 -1 0 -1 0 1 -1 0 -1 4 0 0 -1 -1 0 1 -1 0 -1 -1 0 1 0 0 -1 -1 0 0 1 -2 2 -2 2 -1 0 -1 1 -2 0 -9 1 -3 1 -6 8 -1 0 -6 5 -2 0 -1 0 -1 -1 -1 3 -1 -1 -1 2 -4 2 -1 1 0 1 -1 1 -1 0 -2 0 0 3 -4 2 0 2 -2 1 -2 2 -1 3 0 1 0 1 -1 0 -1 0 -1 0 -1 1 -1 5 -1 1 -1 0 0 1 -2 3 -2 2 -12 7 -1 1 -1 0 -2 3 -2 2 -1 1 0 1 -6 4 -2 1 0 1 0 1 -1 1 -1 1 -1 0 0 1 0 -1 1 0 -1 4 -2 0 0 -1 2 -2 -2 1 -1 1 -1 2 0 4 -1 2 -2 2 1 2 2 5 1 2 -1 2 -1 1 -1 2 -1 0 -1 1 0 2 -1 4 0 1 0 1 1 1 0 1 -1 2 0 1 0 1 0 2 1 1 -1 1 -1 1 -1 0 0 1 -1 1 -1 0 -2 1 -2 2 -1 0 -2 3 0 1 -1 1 -1 1 -2 2 -1 1 -1 1 -4 4 -2 1 -2 1 -2 1 -2 1 0 2 -1 2 0 2 -1 1 -2 0 0 1 -2 4 0 4 0 1 -3 2 -5 3 1 0 -1 0 0 1 -1 0 1 1 -1 0 -1 -1 0 -1 1 0 -1 0 0 3 0 5 -1 4 -3 2 0 1 1 1 0 1 -1 2 0 1 0 2 1 2 0 1 0 1 0 1 0 1 -1 1 -2 3 -1 1 -2 3 -3 0 1 1 1 1 1 1 0 2 -2 2 -4 4 1 0 1 1 -1 0 0 1 1 0 -1 0 0 1 -1 0 0 1 -1 0 0 1 1 0 1 0 0 1 -1 1 1 1 -1 0 -1 -2 0 -1 0 -1 0 -1 1 0 0 -2 -1 0 0 2 -1 0 -1 0 -1 0 -2 0 -2 -1 -1 -2 -1 -1 0 -2 0 -2 2 -1 2 0 -2 -2 -8 -10 -1 -1 -1 -1 -3 -4 0 -2 0 -4 -1 -2 -1 -1 0 -1 1 -1 1 -1 1 -1 1 -2 1 -1 5 -3 1 -1 5 -5 3 -2 3 -2 2 -3 1 -2 1 -3 0 -3 2 -3 1 -2 0 -2 3 -10 0 -1 0 -2 -1 -1 -1 -1 0 -1 -1 0 0 -1 0 -1 0 -3 0 -4 0 -1 3 -3 1 -1 1 -1 0 -2 0 -1 2 -2 1 0 4 -6 3 0 3 -2 1 -3 5 -15 0 -2 1 -1 5 -2 2 -2 1 -1 1 -2 1 0 1 -1 1 0 1 -1 0 -2 3 -5 1 0 0 -1 -1 0 5 -3 2 -2 -1 -2 1 -1 1 -1 1 -1 0 -1 0 -1 2 -2 5 -5 1 -2 1 -1 1 0 1 -1 1 -1 -1 -1 1 -1 2 0 1 -1 4 -3 2 -2 0 -1 0 -1 -1 0 2 -1 1 0 1 0 0 -1 3 -1 4 -1 7 -6 3 -4 1 -1 0 -1 3 -5 0 -1 0 -1 0 -1 1 -2 0 -1 -2 0 -1 2 -2 2 -3 1 -2 1 -1 0 -1 -2 0 -1 1 -2 2 -1 1 -2 0 -1 1 -1 2 1 1 0 1 0 0 -1 -1 -2 0 -1 -1 -1 1 -1 0 -1 2 -1 1 0 1 -2 0 -1 -1 0 -2 3 -1 0 0 -1 1 -1 -1 0 -1 2 -1 0 -2 -2 -1 -1 2 -1 2 -2 2 -5 0 -1 0 -1 0 -1 2 -1 4 -2 1 -1 1 -1 0 -2 0 -1 1 -1 2 -2 0 -1 1 -2 0 -4 1 -2 3 -3 4 -2 5 -2 1 -1 2 -2 0 -1 0 -4 -1 0 0 -1 -1 0 0 -1 1 0 0 -1 0 -2 1 -2 1 -1 2 -1 1 -2 2 -2 1 -2 -2 0 0 -1 1 -2 2 -2 1 -2 1 -2 1 -2 1 -1 2 -1 1 0 1 -1 0 -4 0 -1 0 -1 -2 0 -1 1 -1 0 -1 -2 0 -1 0 -2 0 -2 0 -1 0 -3 -2 -6 1 -3 1 -1 4 -1 1 0 1 -2 1 -3 4 -4 1 -3 3 -8 2 -3 2 -3 1 -2 3 -3 8 -18 4 -5 4 -9 8 -10 1 -1 1 -3 6 -9 4 -3 1 -2 8 -15 2 -5 2 -4 1 -5 2 -3 4 -5 1 -1 1 -3 0 -1 4 -5 1 -4 4 -7 9 -14 0 -3 1 -3 2 -1 2 -2 0 -2 0 -4 1 -2 0 -1 1 -2 1 0 2 -1 2 -3 2 -3 3 -7 0 -2 2 -2 2 -3 1 -2 0 -1 -1 -3 0 -3 3 -2 6 -8 13 -9 2 -3 4 -9 2 -3 4 -5 2 0 -1 2 -1 1 2 0 1 -2 3 -1 4 -3 1 -3 1 -3 2 -2 4 1 2 -1 3 -1 2 -1 1 -1 3 -5 1 -2 0 -1 -2 2 -2 2 -1 0 -4 -1 -1 -1 -3 1 -1 1 -2 0 -2 0 -1 0 -2 1 -1 0 -1 2 -1 0 -2 1 -2 1 0 -1 -2 -2 -1 -3 1 -5 -1 -4 0 -3 0 -3 2 0 1 -1 0 -2 0 -2 0 -1 0 -3 0 -4 0 -8 -1 -2 -1 -3 0 -1 0 -2 1 -1 2 -3 2 -3 1 -2 0 -1 0 -5 1 -5 1 -3 0 -4 5 -7 1 -3 2 -4 1 -7 -966 0 0 861 36 -9 29 -3 2 -1 1 0 5 0 2 0 8 -3 4 -1 4 0 4 1 2 0 1 -1 1 -1 2 -1 1 0 1 0 3 -1 6 -2 7 -1 2 0 2 -1 1 1 1 0 1 0 6 0 1 0 0 -1 1 0 0 -1 0 -1 1 -1 1 -1 0 -1 1 -1 0 -1 1 -3 1 -2 3 -1 2 -2 4 -1 6 0 2 -1 3 -1 2 1 5 -2 6 1 12 5 1 0 1 -1 1 -1 0 -2 0 -1 2 -4 0 -3 1 -1 3 -1 4 -1 18 0 1 0 2 0 0 -1 1 -1 1 0 3 0 2 0 5 -1 2 0 2 0 4 2 3 1 1 -1 2 0 2 -1 1 -1 1 -1 3 0 2 0 1 0 1 -1 18 -6 4 -1 2 -1 2 0 1 -1 0 -2 1 -1 0 -1 3 0 17 -8 16 0 3 1 14 5 14 7 6 3 4 2 1 1 1 1 15 9 1 3 3 -1 3 1 5 4 -2 1 -1 0 1 1 1 0 1 0 0 -1 1 0 1 1 5 4 1 1 1 0 2 3 1 0 2 0 0 1 1 1 1 0 -1 0 0 1 3 1 0 -2 2 -3 1 0 4 -1 3 0 -1 0 -1 -1 -1 -1 0 -1 1 0 -1 0 0 -1 2 -1 1 0 4 2 -1 -1 1 -1 1 0 0 1 3 2 1 0 0 -1 0 1 1 0 0 1 0 -1 1 0 0 -1 1 0 1 3 -1 1 -2 -1 -1 0 -2 -1 0 1 1 0 0 1 -1 -1 -6 0 0 1 4 1 3 1 6 5 3 3 1 4 0 4 -1 4 1 0 1 -2 0 -2 2 -1 2 -1 -3 2 -1 3 0 2 4 -2 3 -2 3 -1 3 0 5 0 14 4 29 9 0 -1 -1 0 -10 -3 -7 -4 -5 -2 -5 -3 -2 0 -4 -2 -2 -1 -4 0 -1 -1 -2 -2 0 -1 2 0 1 0 1 0 2 0 3 0 2 1 2 0 0 2 3 0 2 -2 1 -1 1 0 0 1 2 2 1 2 2 0 1 1 1 -1 1 0 2 -1 1 0 1 0 1 1 2 -1 -1 0 0 -1 1 0 2 0 2 1 1 1 0 1 -1 -1 0 1 1 0 0 1 3 -2 1 0 1 0 1 1 1 2 -1 1 1 1 1 1 0 1 1 1 4 0 1 -1 2 -1 0 -1 1 0 1 0 0 1 1 0 -2 1 1 1 1 0 -2 2 -4 3 -5 1 -4 0 1 1 2 1 9 1 3 0 9 -3 13 -5 3 -1 4 -3 10 -4 4 -1 1 0 3 1 15 3 9 4 3 2 4 -1 3 -1 2 -3 0 -1 4 -3 1 -3 1 -2 4 -3 1 0 2 0 1 -1 3 -2 1 -1 1 0 4 -3 1 -1 -3 1 -10 5 1 0 1 0 -1 1 -2 0 -1 1 -3 2 -1 0 -1 0 -1 2 -1 1 0 1 -1 1 1 0 1 0 -5 5 -1 2 -1 1 -1 1 0 -1 -2 1 -1 0 0 -1 -1 0 0 -1 -1 0 -1 1 0 -1 0 -1 -1 0 3 0 -1 -1 2 -3 -1 -1 1 0 0 -1 -1 0 1 -1 -1 0 0 1 -1 1 -1 1 -1 0 0 1 -1 -1 -1 -2 1 0 1 1 1 -1 1 0 -1 0 0 -1 0 -1 1 0 1 0 1 0 -1 -1 -1 0 -1 0 -1 1 0 -1 -1 0 1 -1 0 -1 -1 -1 0 -1 1 -1 2 0 0 -1 -2 1 -1 0 -1 -1 -1 0 -1 1 -1 -1 0 -1 1 0 0 -1 -1 0 0 -1 1 -1 -1 0 -1 0 -1 -1 0 -2 1 -1 1 1 1 0 -1 0 1 0 1 0 1 0 1 -1 0 -1 0 -1 1 0 2 -1 2 -1 1 -1 0 2 1 1 1 0 -1 -1 0 -1 1 -1 -2 0 2 0 -1 -1 0 -1 1 0 0 1 1 -1 0 1 1 0 -1 -1 1 -1 1 1 1 0 2 2 2 1 2 -1 -1 0 1 -1 0 1 1 0 2 0 0 -1 -1 0 0 -1 0 -1 1 0 1 1 -1 -1 0 -1 -1 0 0 -1 0 -1 1 -1 -2 -2 1 0 1 0 1 1 0 -1 0 -1 1 0 1 -1 -1 -1 -1 0 0 -1 0 -1 1 0 1 1 2 -1 0 -1 0 -1 2 -1 1 0 1 1 0 1 -1 0 -1 0 -1 1 0 1 1 0 2 -1 1 0 1 0 -1 1 1 0 1 0 0 1 -1 0 0 1 1 0 1 0 1 0 0 1 1 1 1 -2 2 0 1 -1 2 1 2 1 1 2 0 1 -2 2 3 0 0 3 0 1 0 2 -2 2 0 1 1 0 -1 1 -2 1 -2 0 -2 0 0 1 1 0 1 0 3 0 4 -1 1 -1 1 0 1 0 0 -2 1 -1 2 -1 3 0 1 -1 2 -2 4 -4 2 -1 3 -4 3 -2 2 -2 4 -1 5 0 4 0 7 2 9 4 2 1 4 2 1 0 1 0 -3 -1 -6 -4 -3 -1 -6 -2 -9 -2 6 0 -2 -1 3 0 1 0 1 1 1 0 1 0 6 3 5 1 1 1 1 0 2 -1 -1 0 0 -1 1 0 2 1 0 1 -3 0 0 1 2 0 2 0 1 -1 1 -1 0 -1 0 -1 -1 0 4 -1 1 0 1 1 -1 1 0 1 4 1 1 0 -1 1 0 1 1 0 0 1 -1 0 -2 -2 -1 0 0 -1 1 0 -1 0 -3 0 -2 0 -2 1 4 0 1 1 1 2 2 2 1 1 3 0 1 1 2 1 1 1 2 0 0 -1 -3 0 0 -1 1 0 4 -5 1 -1 -1 -1 -1 0 -1 -1 0 1 -1 0 0 -1 2 -1 0 -1 0 -2 -1 -1 4 1 2 0 1 0 1 0 1 0 0 1 -1 0 -1 0 -1 0 6 2 1 1 1 0 -1 -1 1 0 1 0 1 0 0 -1 2 0 0 1 0 1 -1 0 2 0 -1 1 -1 -1 -1 0 -1 1 10 0 0 2 1 1 2 0 0 1 1 0 1 0 1 0 4 -2 2 0 7 -1 2 -1 0 1 3 0 3 0 20 4 20 7 15 8 2 2 2 1 4 4 2 3 5 3 2 3 7 6 4 5 1 2 3 3 8 13 1 1 6 10 2 6 2 2 3 9 1 0 -1 1 0 1 2 1 8 21 3 15 3 13 1 1 0 5 1 1 0 1 2 9 1 8 0 2 2 1 1 0 2 -1 2 -1 1 1 3 3 1 1 1 2 0 2 0 1 -1 0 0 2 1 6 1 3 0 2 0 2 1 1 1 0 -1 1 1 0 -1 0 0 1 1 1 1 1 0 1 3 1 1 1 0 1 1 1 -1 1 1 0 0 -1 4 6 0 3 -2 2 2 1 1 2 2 5 1 1 0 3 0 1 2 2 0 1 0 2 5 3 3 2 1 3 0 2 4 8 -1 1 2 1 1 4 2 1 0 1 4 8 0 2 0 4 0 1 0 1 -1 1 0 1 1 1 1 0 1 0 1 0 1 -1 1 1 2 0 1 0 1 0 1 1 1 2 0 1 -1 0 2 1 1 2 0 1 1 0 1 0 1 1|3298 3108 -1 1 1 0 1 -1 0 -1|3401 2751 2 -1 1 -1 0 -2 1 -1 0 -1 -1 0 -1 0 -2 2 0 1 -2 0 -1 1 -1 1 -1 0 -3 -1 -1 1 0 1 -1 1 1 1 1 1 1 0 2 -1 1 0 1 -1 1 0 0 -1|3694 2542 2 0 -2 -1 -1 -1 -1 -1 0 -2 -2 -1 -2 1 -2 2 -2 2 -4 4 -1 0 0 1 1 0 -1 1 -1 2 0 1 1 -1 1 0 2 -2 0 -1 2 -1 4 -1 1 -1 2 0 1 0 0 -1 -2 0 -1 -1 2 -2 1 1 1 1|3679 2550 -1 0 -1 1 0 1 -1 1 -2 0 0 1 -1 1 -1 1 -2 0 -1 -1 -1 -1 0 1 1 2 2 0 2 0 5 -3 0 -1 1 -1 1 -1 2 -1 2 -1 3 -3 1 -1 0 -1 -1 1 -1 1 -2 0 -1 1 0 1 -1 1 -1 0 -1 0|3668 2557 0 -1 -1 -1 -1 0 -1 1 -8 4 -2 0 -1 -1 -1 0 -2 2 -1 1 -1 2 1 2 2 3 1 1 1 0 1 0 -1 -1 -2 -3 0 -1 1 -1 1 0 1 0 0 -1 1 0 1 -1 3 -2 1 -1 1 0 1 0 1 -1 0 -1 1 0 1 0 -1 0 0 1 1 0 1 0|3395 2679 2 0 1 0 2 -4 0 -2 0 -2 -1 1 -1 1|3338 3119 3 0 2 -2 4 -3 -2 1 -15 6 -3 1 3 0 5 -2|3308 3123 2 1 16 -2 -2 0 -3 0 -3 1 -3 0 -3 -1 -2 1 -2 -1 -12 -6 -3 -1 2 1 2 1 2 1 1 1 1 1 6 2|3700 2542 0 1 -1 0 -1 0 -1 1 0 1 -1 0 -1 -1 0 1 0 2 1 1 1 0 2 0 1 -1|3685 2553 -1 1 -1 1 0 1 1 1 2 0 1 -1 0 -1 -1 -1|3690 2555 0 3 0 2 1 0 0 1 1 -1 1 -1 0 -1 -1 0 -1 0 1 -1 -1 0 1 -1 1 -3 -1 -1 -1 2|3473 2796 0 -4 -2 -1 -3 0 -2 2 2 3|3458 2795 2 -1 2 -1 0 -1 -4 0 -3 0 -3 1 -2 2 0 2 -1 2 0 1 1 0 0 1 1 0 1 1 1 -1 1 -1 -2 -1 -1 0 -1 -1 1 -1 2 0 3 0 1 0 1 0 0 -1|3655 2573 -1 1 0 2 0 4 2 4 3 2 -1 -1 -1 -2 -1 -1 0 -2 0 -2 2 -2 1 0 1 0 0 -1 -1 -1 0 -1 0 -1 0 -1 1 0 1 0 0 -1 -1 0 -2 0 -2 1 -1 1', 100, [26, 23, 37, 34], weak ? 2048 : 4096, true, .9994, -1.5);
+  // towns glow along the water, brightest around Cairo
+  const list = [], town = (x, y, r, n, glow) => { for (let i = 0; i < n; i++) { const a = R() * TAU, d = Math.pow(R(), 1.6) * r; list.push({ at: spot(x + Math.cos(a) * d * 1.1, y + Math.sin(a) * d, RAD * 1.0003).toArray(), color: R() < .3 ? CREAM : 0xffb066, glow: glow * (.5 + R() * .5), big: .7 + R() * .7 }); } };
+  town(31.22, 30.04, .26, 520, 1); town(31.14, 27.18, .1, 130, 1); town(30.72, 28.1, .085, 80, .9); town(31.06, 29.07, .08, 70, .9); town(32.68, 25.72, .1, 60, .8); town(31.7, 26.55, .08, 50, .8); town(29.95, 31.18, .13, 160, .9);
+  lonlat.forEach((a, n) => { for (let i = 0; i < 240; i++) { const p = a.getPoint(R()); if (p.y > 24) town(p.x + jit(n ? .7 : .26), p.y + jit(.1), .02, 2, .55); } });
+  dots(own, list, .0009);
+  earth.stations = [['Minya', 30.66, 28.1], ['Beni Suef', 30.97, 29.07]].map(([name, x, y]) => {
+    const m = new T.Mesh(new T.SphereGeometry(.0013, 12, 8), plain(w, { color: pick(0xffffff, 0x7a2d16) })), v = spot(x, y, RAD * 1.0008); m.position.copy(v); valley.add(m);
+    const el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'city', textContent: name })); el.style.fontSize = '.8rem'; el.style.fontWeight = 500; return { v, el };
+  });
+  // the line keeps to the west bank and lights up behind the train
+  const track = path([[31.17, 27.17], [30.69, 27.73], [30.62, 28.1], [30.93, 29.07], [31.1, 29.75], [31.16, 30.04]], 1.0006);
+  earth.done = { value: 0 };
+  valley.add(new T.Mesh(new T.TubeGeometry(track, 140, .0021, 8), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: pick(T.AdditiveBlending, T.NormalBlending), uniforms: { done: earth.done, alpha: near }, vertexShader: 'varying float u; void main() { u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform float done, alpha; varying float u; void main() { float k = .12 + .75 * step(u, done); gl_FragColor = ${pick('vec4(vec3(1., .42, .16) * k * alpha, 1.)', 'vec4(.85, .3, .1, k * .75 * alpha)')}; }` })));
+  for (const side of [-1, 1]) { const pts = track.getSpacedPoints(80).map((p, i) => { const t = track.getTangentAt(i / 80), s = new T.Vector3().crossVectors(t, p).normalize(); return p.clone().addScaledVector(s, side * .0011); }); valley.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 100, .00028, 5), plain(w, { color: pick(0xffe2c4, 0x5b4636) }))); }
+  const ties = new T.InstancedMesh(new T.BoxGeometry(.0006, .0034, .0004), plain(w, { color: pick(0xa06a48, 0x8a6a4e) }), 70), e = new T.Object3D();
+  earth.ride = (curve, k, o, flat) => { // place o on a route, nose forward, roof away from the planet
+    const p = curve.getPointAt(k), up = p.clone().normalize(), x = curve.getTangentAt(k); if (flat) x.addScaledVector(up, -x.dot(up)).normalize();
+    const y = new T.Vector3().crossVectors(up, x).normalize(), z = new T.Vector3().crossVectors(x, y); o.position.copy(p); o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z));
+  };
+  for (let i = 0; i < 70; i++) { earth.ride(track, i / 69, e, true); e.updateMatrix(); ties.setMatrixAt(i, e.matrix); } ties.frustumCulled = false; valley.add(ties);
+  earth.track = track;
+
+  const part = (group, geo, color, at, extra) => { const m = new T.Mesh(geo, lit(w, { color, roughness: .4, ...extra })); m.position.set(...at); group.add(m); return m; };
+  // carriages follow the bends one by one
+  earth.cars = Array.from({ length: 5 }, (_, i) => {
+    const c = new T.Group(), L = .0088, engine = i === 0; train.add(c);
+    part(c, new T.BoxGeometry(L, .0046, .0046), engine ? 0xe0622e : 0xf3e6d6, [0, 0, .0034]);
+    part(c, new T.BoxGeometry(L * .96, .0036, .0008), engine ? 0x9c3d18 : 0xb9a898, [0, 0, .0061]);
+    part(c, new T.BoxGeometry(L * 1.002, .0047, .0008), engine ? 0xf6e2cc : 0xe0622e, [0, 0, .0019]);
+    for (let n = 0; n < (engine ? 1 : 5); n++) { const m = new T.Mesh(new T.BoxGeometry(engine ? .002 : .0011, .0048, .0014), plain(w, { color: 0x203a5c })); m.position.set(engine ? .0026 : (n - 2) * .0016, 0, .0042); c.add(m); }
+    if (engine) { const m = new T.Mesh(new T.SphereGeometry(.0009, 12, 8), plain(w, { color: 0xfff3d0 })); m.position.set(L / 2, 0, .0036); c.add(m); }
+    return c;
+  });
+
+  // a plain airliner, nose along +x
+  const airliner = (w, plane) => {
+  const part = (group, geo, color, at, extra) => { const m = new T.Mesh(geo, lit(w, { color, roughness: .4, ...extra })); m.position.set(...at); group.add(m); return m; };
+  const body = new T.CapsuleGeometry(.0125, .15, 8, 24); body.rotateZ(Math.PI / 2); part(plane, body, pick(0xf7efe4, 0x42596b), [0, 0, 0]);
+  const wing = (pts, d) => { const s = new T.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](...p)); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); };
+  for (const y of [-1, 1]) {
+    part(plane, wing([[.03, 0], [-.028, y * .098], [-.044, y * .098], [-.016, 0]], .0028), pick(0xe6dccf, 0x567084), [0, 0, -.006], { side: T.DoubleSide });
+    part(plane, wing([[-.06, 0], [-.086, y * .036], [-.096, y * .036], [-.084, 0]], .0022), pick(0xe6dccf, 0x567084), [0, 0, .003], { side: T.DoubleSide });
+    const jet = new T.CylinderGeometry(.0062, .0052, .026, 16); jet.rotateZ(-Math.PI / 2); part(plane, jet, 0xf08a55, [.012, y * .036, -.012]);
+  }
+  const fin = wing([[-.058, .008], [-.088, .046], [-.1, .046], [-.09, .008]], .0026); fin.rotateX(Math.PI / 2); part(plane, fin, 0xf08a55, [0, .0013, 0], { side: T.DoubleSide });
+  const glass = new T.Mesh(new T.SphereGeometry(.0104, 16, 12), plain(w, { color: 0x203a5c })); glass.position.set(.0745, 0, .0052); plane.add(glass);
+  for (const [x, y, c] of [[-.036, .098, 0x4dff9a], [-.036, -.098, 0xff4d4d]]) { const m = new T.Mesh(new T.SphereGeometry(.0028, 10, 8), plain(w, { color: c })); m.position.set(x, y, -.004); plane.add(m); }
+  };
+  airliner(w, plane); airliner(worlds[1], lander); worlds[1].root.add(lander); lander.traverse(m => { if (m.material) m.material.userData.solid = true; });
+}
+
+// ---- 2a: contest night. Desks below, a balloon above for each solved problem
+const bobbers = [];
+{
+  const w = worlds[9]; lights(w);
+  const desks = [], screens = [], placed = [], colors = [0xff7d4f, 0xffc36b, 0x5aa8ff, 0xf25f7a, 0x6fd0a0, 0xc58bff].map(c => new T.Color(c));
+  const groups = Array.from({ length: 5 }, () => { const g = new T.Group(); w.root.add(g); bobbers.push(g); return { g, at: [], str: [] }; });
+  for (let r = 0; r < 7; r++) for (let c = -3; c <= 3; c++) {
+    const x = c * .95 + (r % 2 ? .2 : -.2), z = 2.6 - r * 1.05; desks.push([x, -1.25, z, .66, .04, .34], [x - .28, -1.42, z, .03, .32, .28], [x + .28, -1.42, z, .03, .32, .28]);
+    for (const k of [-.15, .15]) screens.push([x + k, -1.13, z - .04, .22, .15, .012]);
+    const solved = 1 + (R() * 5 | 0);
+    for (let n = 0; n < solved; n++) for (let tries = 0; tries < 40; tries++) {
+      const bx = x + jit(.7), by = -.3 + R() * 1.75, bz = z + jit(.5);
+      if ((r < 2 && Math.abs(bx) < .5) || (bx < -1.2 && by < .45)) continue;
+      // room for both balloons plus the drift of their groups, so none ever touch
+      if (placed.some(b => Math.hypot((bx - b[0]) / .36, (by - b[1]) / .47, (bz - b[2]) / .32) < 1)) continue;
+      const near = placed.filter(b => Math.hypot(bx - b[0], by - b[1]) < .5).map(b => b[3]), free = colors.map((_, k) => k).filter(k => !near.includes(k));
+      const color = free.length ? free[R() * free.length | 0] : R() * colors.length | 0, p = groups[R() * 5 | 0];
+      placed.push([bx, by, bz, color]); p.at.push([bx, by, bz, color]); p.str.push(bx, by - .15, bz, x + .3 * Math.sign(bx - x), -1.23, z); break;
+    }
+  }
+  const mk = (list, mat) => { const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, list.length), x = new T.Matrix4(); list.forEach((b, i) => m.setMatrixAt(i, x.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]))); m.frustumCulled = false; w.root.add(m); };
+  mk(desks, lit(w, { color: pick(0x4a3f3a, 0xb98f68) })); mk(screens, plain(w, { color: pick(0x9fd0ff, 0x3f78b0) }));
+  const ball = new T.SphereGeometry(.14, 24, 18); ball.scale(1, 1.2, 1);
+  groups.forEach(({ g, at, str }) => {
+    const m = new T.InstancedMesh(ball, lit(w, { roughness: .25, emissive: pick(0x221510, 0x000000) }), at.length), x = new T.Matrix4();
+    at.forEach((p, i) => { m.setMatrixAt(i, x.makeTranslation(p[0], p[1], p[2])); m.setColorAt(i, colors[p[3]]); }); m.frustumCulled = false; g.add(m);
+    g.add(line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(str, 3)), CREAM, .3));
+  });
+}
+
+// ---- 2b: one platform of listings feeding eight new ones
+{
+  const w = worlds[10], tiles = [], rows = [];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) tiles.push([(c - 1.5) * .3, (r - 1.5) * .34, .1, .26, .3, .04]);
+  for (let k = 0; k < 8; k++) {
+    const a = (k + .5) * TAU / 8, x = Math.cos(a) * 1.85, y = Math.sin(a) * 1.75;
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) tiles.push([x + (c - 1) * .21, y + (r - .5) * .24, .1, .18, .21, .03]);
+    for (let i = 0; i < (weak ? 130 : 260); i++) rows.push({ at: [x + jit(.3), y + jit(.2), 0], axis: 4, span: R(), speed: .1 + R() * .08, color: k % 2 ? BLUE : AMBER, glow: .9 });
+  }
+  boxes(w, tiles, 4); dots(w, rows, .032);
+}
+
+// ---- 2: an imagined data hall
+{
+  const w = worlds[2], list = [];
+  for (let i = 0; i < 13; i++) for (const x of [-2.75, -1.25, 1.25, 2.75]) list.push([x, 0, .25 + i * .62, .8, 2, .56]);
+  for (const x of [-2.05, -1.2, 1.2, 2.05]) list.push([x, 0, -.55, .78, 2, .5]);
+  list.push([0, .62, -.35, 1.5, .76, .5], [0, -.62, -.35, 1.5, .76, .5], [-.56, 0, -.35, .38, .48, .5], [.56, 0, -.35, .38, .48, .5]);
+  boxes(w, list, 1);
+  const tile = new T.Mesh(new T.PlaneGeometry(9, 16), new T.ShaderMaterial({
+    transparent: true, uniforms: { alpha: w.alpha }, vertexShader: 'varying vec2 u; varying float d; void main() { u = position.xy; vec4 m = modelViewMatrix * vec4(position, 1.); d = -m.z; gl_Position = projectionMatrix * m; }',
+    fragmentShader: `uniform float alpha; varying vec2 u; varying float d; void main() { vec2 f = abs(fract(u / .4) - .5); float g = smoothstep(.47, .5, max(f.x, f.y));
+      float shine = exp(-u.x * u.x * 3.) * .11; gl_FragColor = vec4(mix(${pick('vec3(.05, .047, .06) + vec3(1., .68, .46) * shine + g * .035', 'vec3(.86, .83, .78) + vec3(.6, .55, .5) * shine - g * .08')}, ${FOG}, 1. - exp(-d * .07)), alpha); }`
+  })); tile.rotation.x = -Math.PI / 2; tile.position.set(0, -1.01, 3); w.root.add(tile);
+  const lamp = plain(w, { color: pick(0xffdcb8, 0xd9a878), opacity: .85 });
+  for (let i = 0; i < 7; i++) { const m = new T.Mesh(new T.BoxGeometry(.9, .02, .07), lamp); m.position.set(0, 1.22, .5 + i * 1.1); w.root.add(m); }
+  const cable = []; for (const x of [-.72, -.62, .62, .72]) cable.push(x, 1.1, -.3, x, 1.1, 9);
+  line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(cable, 3)), BLUE, .5);
+  const sparks = Array.from({ length: 160 }, () => ({ at: [(R() < .5 ? -1 : 1) * (R() < .5 ? .62 : .72), 1.1, jit(9)], axis: 2, span: 4.5, speed: -1 - R(), color: BLUE }));
+  dots(w, sparks, .03);
+}
+
+// ---- 3: AWS DMS between two databases. First a full load, then every new change keeps following
+const dms = { full: { value: 1 }, fill: { value: 9 }, live: { value: 0 }, spin: [], turn: 13 };
+{
+  const w = worlds[3], n = weak ? 3000 : 7000;
+  const store = (x, color, extra) => { const list = [];
+    for (let i = 0; i < n; i++) { const a = R() * TAU, k = R(), ring = k < .45, y = ring ? [-1.1, -.37, .37, 1.1][R() * 4 | 0] : jit(2.2), r = k > .93 ? Math.sqrt(R()) * .68 : .68; list.push({ at: [x + Math.cos(a) * r, k > .93 ? 1.1 : y, Math.sin(a) * r], axis: 3, span: x, speed: .12, color, glow: ring ? 1 : .55 }); }
+    return dots({ ...w, ...extra }, list, .02); };
+  store(-1.62, AMBER); store(1.62, BLUE, { fill: dms.fill });
+  const rows = Array.from({ length: weak ? 150 : 280 }, () => { const a = R() * TAU, r = .2 + R() * .34; return [jit(3), Math.cos(a) * r, Math.sin(a) * r, .09 + R() * .07, .02, .04]; });
+  boxes({ ...w, full: dms.full }, rows, 2);
+  // the replication engine: rows funnel in amber and leave blue
+  const core = new T.Group(); w.root.add(core); lights(w);
+  const cage = line(w, new T.EdgesGeometry(new T.BoxGeometry(.66, .92, .92)), CREAM, .75); core.add(cage);
+  const skin = new T.Mesh(new T.BoxGeometry(.66, .92, .92), plain(w, { color: pick(0x2a2028, 0xffffff), opacity: .35, depthWrite: false })); core.add(skin);
+  for (const [r, x] of [[.36, -.33], [.36, .33], [.25, 0]]) { const m = new T.Mesh(new T.TorusGeometry(r, .014, 10, 64), plain(w, { color: tone(x < 0 ? AMBER : x > 0 ? BLUE : CREAM) })); m.rotation.y = Math.PI / 2; m.position.x = x; core.add(m); }
+  for (let i = 0; i < 2; i++) { const g = new T.Group(); g.position.x = i ? .16 : -.16; for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, m = new T.Mesh(new T.BoxGeometry(.045, .05, .035), lit(w, { color: i ? 0x8fc2ff : 0xffb27a, emissive: i ? 0x16355c : 0x5a2a10 })); m.position.set(0, Math.cos(a) * .33, Math.sin(a) * .33); m.rotation.x = a; g.add(m); } core.add(g); dms.spin.push(g); }
+  // while the copy runs, people keep using the old database
+  dots({ ...w, alpha: dms.live }, Array.from({ length: 46 }, () => ({ at: [-1.62 + jit(1), 0, jit(1)], axis: 5, span: R(), speed: .3 + R() * .25, color: CREAM, big: 2.6 })), .02);
+  tag(6, 'source', [-1.62, -1.5, 0], w.root, true); tag(6, 'Amazon RDS', [1.62, -1.5, 0], w.root, true); tag(6, 'AWS DMS', [0, .62, 0], w.root); dms.status = tag(6, '', [0, -.62, 0], w.root, true);
+}
+
+// ---- 5: a lens, no particular brand
+const iris = { value: .3 };
+{
+  const w = worlds[5]; w.scene.add(new T.AmbientLight(0xffe6d0, .5));
+  const key = new T.DirectionalLight(0xffc9a0, 3); key.position.set(-3, 4, 5); w.scene.add(key); const rim = new T.DirectionalLight(0x6cb2ff, 2); rim.position.set(4, -2, 3); w.scene.add(rim);
+  const metal = (color, rough) => plain(w, { color, roughness: rough, metalness: .55, side: T.DoubleSide }, T.MeshStandardMaterial);
+  const body = new T.Shape(), a = 2.5, b = 1.62, c = .28; body.moveTo(-a + c, -b); body.lineTo(a - c, -b); body.quadraticCurveTo(a, -b, a, -b + c); body.lineTo(a, b - c); body.quadraticCurveTo(a, b, a - c, b); body.lineTo(-a + c, b); body.quadraticCurveTo(-a, b, -a, b - c); body.lineTo(-a, -b + c); body.quadraticCurveTo(-a, -b, -a + c, -b);
+  body.holes.push(new T.Path().absarc(0, 0, 1.2, 0, TAU, true));
+  const shell = new T.Mesh(new T.ExtrudeGeometry(body, { depth: .5, bevelSize: .05, bevelThickness: .05, bevelSegments: 4, curveSegments: 48 }), metal(0x2b2930, .6)); shell.position.z = -.6; w.root.add(shell);
+  const tube = (r, from, to, m) => { const t = new T.Mesh(new T.CylinderGeometry(r, r, to - from, 72, 1, true), m); t.rotation.x = Math.PI / 2; t.position.z = (from + to) / 2; w.root.add(t); };
+  const torus = (r, t, z, m) => { const o = new T.Mesh(new T.TorusGeometry(r, t, 14, 90), m); o.position.z = z; w.root.add(o); };
+  const dark = metal(0x201e24, .45), steel = metal(0x8b8078, .28), copper = metal(0xd98a5c, .3);
+  tube(1.2, -.1, .75, dark); torus(1.2, .05, .75, steel); torus(1.2, .035, .12, copper); tube(1.08, -.1, .75, dark); torus(1.02, .05, .6, dark); tube(.86, -.2, .5, dark); torus(.86, .035, .45, steel); torus(.72, .03, .2, dark);
+  const teeth = new T.InstancedMesh(new T.BoxGeometry(.035, .05, .34), dark, 90), mx = new T.Matrix4();
+  for (let i = 0; i < 90; i++) teeth.setMatrixAt(i, mx.makeRotationZ(i / 90 * TAU).setPosition(-Math.sin(i / 90 * TAU) * 1.215, Math.cos(i / 90 * TAU) * 1.215, .43)); w.root.add(teeth);
+  const blades = new T.Mesh(new T.CircleGeometry(.86, 72), new T.ShaderMaterial({
+    transparent: true, uniforms: { alpha: w.alpha, open: iris }, vertexShader: 'varying vec2 u; void main() { u = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float alpha, open; varying vec2 u; void main() { float s = 6.28318 / 7., a = atan(u.y, u.x) + open * 1.5; float k = floor(a / s + .5) * s; vec2 q = mat2(cos(k), -sin(k), sin(k), cos(k)) * (length(u) * vec2(cos(a), sin(a)));
+      float d = q.x; if (d < open) discard; float edge = smoothstep(.02, 0., d - open); vec3 c = mix(vec3(.10, .095, .115), vec3(.2, .18, .19), fract(a / s + .5 + d * .5)) + edge * vec3(.5, .3, .18); gl_FragColor = vec4(c, alpha); }`
+  })); blades.position.z = .02; w.root.add(blades);
+  const back = new T.Mesh(new T.RingGeometry(.82, 1.3, 72), plain(w, { color: 0x141217 })); back.position.z = -.02; w.root.add(back);
+  const glass = new T.Mesh(new T.CircleGeometry(1.0, 72), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { alpha: w.alpha, time }, vertexShader: 'varying vec2 u; void main() { u = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float alpha, time; varying vec2 u; void main() { float r = length(u); float a = smoothstep(.1, 0., abs(length(u - vec2(-.12, .1)) - .7)) * smoothstep(.1, .8, dot(normalize(u + 1e-4), vec2(-.6, .8)));
+      float b = smoothstep(.06, 0., abs(length(u - vec2(.1, -.12)) - .6)) * smoothstep(.3, .9, dot(normalize(u + 1e-4), vec2(.7, -.7))); vec3 c = a * vec3(.55, .5, .95) * .6 + b * vec3(1., .5, .25) * .55 + smoothstep(.3, 1., r) * vec3(.05, .03, .11); gl_FragColor = vec4(c * alpha, 1.); }`
+  })); glass.position.z = .55; w.root.add(glass);
+  const button = new T.Mesh(new T.CylinderGeometry(.2, .2, .14, 40), copper); button.position.set(1.7, 1.72, -.3); w.root.add(button);
+  const eye = new T.Mesh(new T.CircleGeometry(.1, 32), plain(w, { color: 0xffb27f })); eye.position.set(1.95, 1.15, -.02); w.root.add(eye);
+}
+
+// ---- layout, chapters and the journey
+const chapters = [...document.querySelectorAll('.ch')], captions = chapters.map(c => c.firstElementChild), nav = document.querySelector('.stops'), canvas = renderer.domElement;
+let W, H, phone, ratio = Math.min(devicePixelRatio || 1, weak ? 1.5 : 2), mouse = [0, 0], tilt = [0, 0], shown = null, spans = [];
+['Planet', 'Asyut', 'Contests', 'Cairo', 'Dubizzle', 'Gdańsk', 'Data plane', 'Dublin', 'Control plane', 'Camera', 'Planet again'].forEach((name, i) => {
+  const b = nav.appendChild(document.createElement('button')); b.type = 'button'; b.innerHTML = `<span>${name}</span>`; b.setAttribute('aria-label', name);
+  b.onclick = () => {
+    if (!still && Math.abs(shown - i) <= 1.2) return scrollTo({ top: spans[i][0], behavior: 'smooth' });
+    canvas.style.opacity = 0; // long jumps cut through black instead of rushing past everything
+    setTimeout(() => { scrollTo({ top: spans[i][0], behavior: 'instant' }); shown = i; canvas.style.opacity = 1; }, 260);
+  };
+});
+function resize() {
+  W = innerWidth; H = innerHeight; phone = W < 700;
+  renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.fov = phone ? 64 : 50;
+  // keep the vanishing point clear of the text
+  camera.setViewOffset(W, H, phone ? 0 : -W * .19, phone ? H * .125 : 0, W, H);
+  px.value = H * ratio / (2 * Math.tan(camera.fov * Math.PI / 360));
+  spans = chapters.map(c => [c.offsetTop, c.offsetHeight]);
+}
+addEventListener('resize', resize); resize();
+if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = [e.clientX / W - .5, e.clientY / H - .5]; });
+
+// Depth at each chapter: 0 planet, 1 city, 2 what happened there; then Dublin leads on to 3 camera, 4 planet
+const DEPTH = [0, 1, 2, 1, 2, 1, 2, 1, 2, 3, 4], LAST = 10, HIGH = .3;
+const CITY = 1.15; DEPTH.forEach((d, i) => { if (d === 1) DEPTH[i] = CITY; }); // rest a little closer, so the landmarks read
+const travels = i => i === 2 || i === 4 || i === 6; // rise out of one city, fall into the next
+// world: [level, stop it belongs to]
+const PLACE = { 0: [0], 1: [1, 3], 2: [2, 3], 3: [2, 2], 5: [3, 3], 6: [1, 0], 7: [1, 1], 8: [1, 2], 9: [2, 0], 10: [2, 1] };
+const order = [0, 6, 7, 8, 1, 9, 10, 3, 2, 5];
+worlds.forEach(w => renderer.compile(w.scene, camera));
+
+const v = new T.Vector3(); let last = 0, slow = 0;
+function frame(now) {
+  // lower the resolution if the device cannot keep up
+  if (last) { slow = Math.max(0, slow + (now - last > 28 ? 1 : -1)); if (slow > 45 && ratio > .8) { ratio *= .8; slow = 0; resize(); } }
+  last = now; time.value = still ? 4 : now / 1000;
+  let n = 0; while (n < LAST && scrollY >= spans[n + 1][0]) n++;
+  const raw = clamp(n + (n < LAST ? (scrollY - spans[n][0]) / spans[n][1] : 0), 0, LAST), here = Math.round(raw), part = raw - n;
+  const goal = still ? here : travels(n) ? raw : raw - Math.sin(TAU * part) / TAU * .85; // linger on each chapter
+  shown = shown === null || still ? goal : shown + (goal - shown) * .09;
+  tilt = tilt.map((t, i) => t + (mouse[i] - t) * .05);
+
+  const u = shown, i0 = Math.min(LAST - 1, Math.floor(u)), f = u - i0, away = travels(i0);
+  const rail = i0 === 2, low = rail ? 1.36 : HIGH, trip = away ? smooth(.3, .4, f) * (1 - (i0 === 6 ? smooth(.63, .69, f) : smooth(.66, .74, f))) : 0;
+  const t = away ? 2 + (low - 2) * smooth(0, rail ? .32 : .4, f) + (CITY - low) * smooth(i0 === 6 ? .5 : .64, .92, f) : DEPTH[i0] + (DEPTH[i0 + 1] - DEPTH[i0]) * f;
+  const stop = u < 2.5 ? 0 : u < 4.5 ? 1 : u < 6.5 ? 2 : 3, move = u < 1 ? smooth(0, .45, f) : away ? smooth(.34, .7, f) : 0;
+  const from = away ? i0 / 2 : stop + 1; // stops[0] is the opening view, 1 to 4 the cities
+  if (u < 1) globe.quaternion.slerpQuaternions(earth.stops[0], earth.stops[1], move);
+  else globe.quaternion.slerpQuaternions(earth.stops[from], earth.stops[Math.min(4, from + 1)], move);
+  gate.value = smooth(.1, .5, u); reach.value = u < 1 ? 0 : from - 1 + move;
+
+  near.value = rail ? trip : 0; const close = near.value > .01;
+  earth.wide.forEach(m => m.visible = !close); valley.visible = train.visible = close; plane.visible = away && !rail && trip > .01;
+  cities.forEach(c => { c.v.setLength(RAD * (close ? 1.0008 : 1.006)); c.pin.position.copy(c.v); }); // markers sit on the ground up close
+  if (close) earth.cars.forEach((c, k) => earth.ride(earth.track, clamp(.24 + move * .74 - k * .0098 / earth.track.getLength(), .001, .999), c, true));
+  if (i0 === 6 && f > .645) plane.visible = false; // the landing plane takes over at the same size and place
+  if (plane.visible) { const k = clamp(move, .001, .999); earth.ride(earth.routes[from - 1], k, plane, false); plane.scale.setScalar(1.3 * (i0 === 6 && f > .5 ? 1 : trip)); }
+
+  earth.done.value = clamp(.24 + move * .74, 0, 1);
+  const land = i0 === 6 ? clamp((f - .645) / .355) : u >= 7 ? 1 : 0; lander.visible = land > 0;
+  if (land) { // dive, bank, flare, roll out
+    const k = clamp(1 - Math.pow(1 - land, 1.25), .001, .999); v.copy(glide.getTangentAt(k)); const up = new T.Vector3(0, 1, 0), y = up.clone().cross(v).normalize();
+    lander.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v, y, v.clone().cross(y))); lander.rotateX(Math.sin(clamp(k / .55) * Math.PI) * .75);
+    lander.position.copy(glide.getPointAt(k)); 
+    // sized on screen, so it fills the view as it swoops and shrinks away towards the runway
+    const s1 = Math.pow(K, t - 1), tall = 2 * Math.tan(camera.fov * Math.PI / 360) * EYE;
+    lander.scale.setScalar((.3 + .7 * smooth(0, .3, land)) * tall * (.055 + .3 * Math.sin(Math.PI * (.35 + .65 * clamp(k / .92)))) / (.19 * s1));
+  }
+
+  if (u > 5.2 && u < 6.5) { // 7s of full load, then the changes that arrived meanwhile
+    const m = still ? 9 : time.value % dms.turn, pct = clamp(m / 7), load = 1 - smooth(7, 7.6, m);
+    dms.fill.value = -1.15 + 2.3 * pct; dms.full.value = load; dms.live.value = worlds[3].alpha.value * (.35 + .65 * (1 - load)); dms.spin.forEach((g, i) => g.rotation.x = (i ? -1 : 1) * time.value * .6);
+    const text = m < 7 ? `full load ${Math.round(pct * 100)}%` : 'CDC, live changes'; if (dms.status.textContent !== text) dms.status.textContent = text;
+  }
+
+  renderer.clear();
+  const pitch = .66 - .59 * smooth(1.05, 1.85, t);
+  order.forEach(i => {
+    const w = worlds[i], [level, at] = PLACE[i], s = Math.pow(K, t - (i === 0 && t > 2.5 ? 4 : level));
+    let a = at === undefined || at === stop ? smooth(.1, .4, s) * (1 - smooth(5, 13, s)) : 0;
+    if (level === 1 && u < 1) a *= smooth(.42, .6, f);
+    if (level === 1 && away) a *= f < .5 ? 1 - smooth(.28, .37, f) : i0 === 6 ? smooth(.6, .68, f) : smooth(.68, .77, f);
+    if (level === 2 && away) a *= 1 - smooth(.2, .32, f);
+    if (i === 0 && rail) a = trip;
+    if (a <= .002) return;
+    w.alpha.value = a; w.size.value = s; w.fades.forEach(([m, o]) => m.opacity = m.userData.solid ? o * Math.min(1, a * 40) : o * a);
+    w.root.scale.setScalar(s * (phone && [3, 5, 9, 10].includes(i) || level === 1 ? .78 : 1));
+    const calm = 1 / Math.max(1, s * .7);
+    w.root.rotation.set(tilt[1] * .22 * calm, tilt[0] * .3 * calm, 0);
+    if (i === 0) { w.root.rotation.x -= trip * (rail ? .95 : .5); cities.forEach(c => c.pin.scale.setScalar(1 / Math.max(1, s / 1.8))); }
+    if (level === 1) { w.root.rotation.x += pitch; w.root.rotation.y += -.5 * (1 - smooth(1, 1.8, t)); w.lid.opacity = a * (1 - smooth(2.2, 5, s)); }
+    if (i === 2) w.root.rotation.x += pitch * .5 * (1 - smooth(1.4, 1.95, t));
+    if (i === 3) { w.root.rotation.x += .3 * calm; w.root.rotation.y += -.35 * calm; }
+    if (i === 9) { w.root.rotation.x += .1; w.root.rotation.y += -.16; bobbers.forEach((g, k) => { g.position.y = Math.sin(time.value * .8 + k * 1.7) * .05; g.position.x = Math.sin(time.value * .5 + k) * .02; }); }
+    if (i === 10) w.root.rotation.y += -.14;
+    if (i === 5) { w.root.rotation.y += -.42 * calm; w.root.rotation.x += .12 * calm; iris.value = .2 + .42 * smooth(2.7, 3.6, t); }
+    renderer.clearDepth(); renderer.render(w.scene, camera);
+  });
+
+  // route labels, only while the planet is in view
+  const show = away ? trip : t > 2.5 ? 1 - smooth(.08, .3, 4 - t) : 1 - smooth(.2, .45, t); globe.updateWorldMatrix(true, false);
+  cities.forEach((c, k) => {
+    c.el.style.opacity = show * (rail && k > 1 ? 0 : t > 2.5 || u < .15 || k === stop ? 1 : .5); if (!show) return;
+    v.copy(c.v).applyMatrix4(globe.matrixWorld).project(camera);
+    c.el.style.transform = `translate(${(v.x + 1) / 2 * W + c.shift[0]}px, calc(${(1 - v.y) / 2 * H + c.shift[1]}px - 50%))`;
+  });
+  tags.forEach(c => { const o = 1 - smooth(.06, .2, Math.abs(u - c.chapter)); c.el.style.opacity = o; if (!o) return; v.copy(c.at).applyMatrix4(c.parent.matrixWorld).project(camera); c.el.style.transform = `translate(calc(${clamp((v.x + 1) / 2 * W, c.el.offsetWidth / 2 + 8, W - c.el.offsetWidth / 2 - (phone ? 26 : 44))}px - 50%), calc(${(1 - v.y) / 2 * H}px ${c.below ? '+ 4px' : '- 100% - 4px'}))`; });
+  earth.stations.forEach(c => { c.el.style.opacity = close ? trip * .8 : 0; if (!close) return; v.copy(c.v).applyMatrix4(globe.matrixWorld).project(camera); c.el.style.transform = `translate(calc(${(v.x + 1) / 2 * W - 14}px - 100%), calc(${(1 - v.y) / 2 * H}px - 50%))`; });
+  captions.forEach((c, i) => { const o = 1 - smooth(.14, .34, Math.abs(raw - i) * spans[i][1] / (H * 1.6)); c.style.opacity = o; c.style.visibility = o ? 'visible' : 'hidden'; });
+  [...nav.children].forEach((b, i) => i === here ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

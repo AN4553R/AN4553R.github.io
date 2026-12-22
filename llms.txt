@@ -29,6 +29,10 @@ Abdelrahman Aly is a Software Engineer with 7 years of experience specializing i
 - Blog: https://abdoaly.com/blog/
 - "The Phone Had the Photo. The Camera Had Its Doubts." (Oct 2026): https://abdoaly.com/building-pixloop/
 
+## Route
+
+- Asyut, Cairo, Gdańsk, Dublin — an interactive version of the journey: https://abdoaly.com/route/
+
 ## Education
 
 - B.S. Computer Science, Assiut University, Egypt (2015 – 2019)
