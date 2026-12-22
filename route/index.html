@@ -27,9 +27,10 @@
   </script>
 <link rel="stylesheet" href="../assets/css/main.css">
 <style>
-  :root { --page: 245 241 234; --body: #4d453d; }
-  :root[data-theme="dark"] { --bg: #0d0c10; --page: 13 12 16; --body: #cfc7bd; }
-  #gl { position: fixed; inset: 0; width: 100%; height: 100%; transition: opacity .25s; }
+  :root { --bg: #e9e2d6; --muted: #5f574f; --hair: #cfc5b4; --accent: #943a1f; --page: 233 226 214; --body: #4a423a; }
+  :root[data-theme="dark"] { --bg: #0d0c10; --muted: #a09890; --hair: #2e2c2a; --accent: #d4956a; --page: 13 12 16; --body: #cfc7bd; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .25s; }
+  #gl.ready { opacity: 1; }
   .scrim { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(var(--page) / 92%), rgb(var(--page) / 74%) 28%, transparent 48%); }
   main { position: relative; }
   .ch { padding: 48px 24px; max-width: 640px; margin: 0 auto; }
@@ -64,6 +65,14 @@
     .stops button { min-height: 26px; }
   }
 </style>
+<link rel="modulepreload" href="../assets/js/three-0.170.0.module.min.js">
+<script>
+  // Choose the 3D layout before first paint, so the plain list never flashes.
+  // If 3D cannot start, noScene() brings the plain, readable page back.
+  function noScene() { document.documentElement.classList.remove('live'); }
+  try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('live'); } catch (e) { /* plain page */ }
+  window.addEventListener('error', function () { if (!window.sceneReady) noScene(); });
+</script>
 </head>
 <body>
   <header class="site-header">
@@ -102,9 +111,10 @@
   <section class="ch"><div><p class="meta">side project</p><h2>Even my photos needed a migration</h2><p class="text">Getting pictures from my Sony camera to my phone took more effort than I liked, so I built PixLoop.</p><a href="../building-pixloop/">Read the story ↗</a></div></section>
   <section class="ch"><div><p class="meta">dublin · running</p><h2>That's the route so far</h2><p class="text">The rest of the site is quieter.</p><a href="../">← Back to abdoaly.com</a></div></section>
 </main>
+<script>if (location.hash) { var stop = document.getElementById(location.hash.slice(1)); if (stop) stop.scrollIntoView({ behavior: 'instant' }); }</script>
 <nav class="stops" aria-label="Chapters"></nav>
 <script src="../assets/js/theme.js"></script>
-<script type="module">
+<script type="module" onerror="noScene()">
 import * as T from '../assets/js/three-0.170.0.module.min.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,10 +122,10 @@ const weak = innerWidth < 700 || (navigator.deviceMemory || 8) <= 4;
 // The site's theme decides the time of day. Switching it reloads this page, which keeps its place.
 const DAY = document.documentElement.dataset.theme === 'light', pick = (night, day) => DAY ? day : night;
 addEventListener('pixloop-theme-change', () => { if ((document.documentElement.dataset.theme === 'light') !== DAY) { document.getElementById('gl').style.opacity = 0; setTimeout(() => location.reload(), 180); } });
-const K = 14, EYE = 6, NIGHT = pick(0x0d0c10, 0xf5f1ea), FOG = pick('vec3(.051, .047, .063)', 'vec3(.961, .945, .918)'), AMBER = 0xf0a070, CREAM = 0xfff1de, BLUE = 0x6cb2ff;
+const K = 14, EYE = 6, NIGHT = pick(0x0d0c10, 0xe9e2d6), FOG = pick('vec3(.051, .047, .063)', 'vec3(.914, .886, .839)'), AMBER = 0xf0a070, CREAM = 0xfff1de, BLUE = 0x6cb2ff;
 const R = Math.random, jit = s => (R() - .5) * s, TAU = Math.PI * 2;
 // glowing colors need darker partners on a light page
-const INK = { 0xfff1de: 0x6b4a35, 0xf0a070: 0xb9502c, 0x6cb2ff: 0x2b73bd, 0x3b5d86: 0x9dbccb, 0xff7a48: 0xc0392b, 0xffb066: 0x9a5a28, 0xffd28a: 0xc97a12, 0xffffff: 0x5b5048, 0xffc078: 0xa8622e };
+const INK = { 0xfff1de: 0x8a7565, 0xf0a070: 0xb5745a, 0x6cb2ff: 0x5f8aa8, 0x3b5d86: 0xaebfc0, 0xff7a48: 0xb5745a, 0xffb066: 0x9c7a58, 0xffd28a: 0xb8925c, 0xffffff: 0x857a70, 0xffc078: 0xa88262 };
 const tone = c => DAY ? INK[c] ?? c : c;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -187,7 +197,7 @@ function boxes(w, list, mode) {
         #if MODE == 0
           
           #ifdef DAY
-            float tint = fract(seed * 5.7); c = mix(mix(vec3(.93, .86, .75), vec3(.86, .74, .6), tint), vec3(.8, .62, .48), step(.86, tint)) * (.62 + shade * .4); c = mix(vec3(.68, .6, .55), c, .8);
+            float tint = fract(seed * 5.7); c = mix(mix(vec3(.87, .82, .74), vec3(.83, .76, .67), tint), vec3(.79, .69, .6), step(.86, tint)) * (.76 + shade * .24);
           #else
             c = vec3(.12, .108, .135) * shade;
           #endif
@@ -196,29 +206,29 @@ function boxes(w, list, mode) {
             float on = step(.6, h(floor(g))) * step(.2, f.x) * step(f.x, .8) * step(.25, f.y) * step(f.y, .8);
             
             #ifdef DAY
-              c = mix(c, vec3(.38, .45, .54), mix(on, .16, blur) * .75);
+              c = mix(c, vec3(.58, .57, .56), on * (1. - blur) * .42);
             #else
               c += mix(vec3(1., .72, .42), vec3(1., .92, .78), h(floor(g) + 7.)) * mix(on, .2, blur) * 1.15;
             #endif
           }
         #elif MODE == 1
-          c = ${pick('vec3(.07, .068, .085) * shade', 'vec3(.93, .915, .89) * (.72 + shade * .28)')};
+          c = ${pick('vec3(.07, .068, .085) * shade', 'vec3(.85, .82, .775) * (.84 + shade * .16)')};
           if (abs(n.y) < .5) {
             vec2 g = u / vec2(.045, .075), f = fract(g); float blur = smoothstep(.4, 1.3, max(fwidth(g.x), fwidth(g.y)));
-            c ${pick('+= .05', '-= .1')} * step(.86, f.y) * (1. - blur);
+            c ${pick('+= .05', '-= .035')} * step(.86, f.y) * (1. - blur);
             float r = h(floor(g)), on = step(.62, r) * smoothstep(.34, .16, length((f - vec2(.5, .42)) * vec2(1., 1.6)));
             float blink = .35 + .65 * step(.35, fract(time * (.3 + r) + r * 9.));
             
             #ifdef DAY
-              c = mix(c, mix(vec3(.78, .32, .16), vec3(.12, .42, .75), step(.86, r)), clamp(mix(on * blink * 1.4, .1, blur), 0., 1.));
+              c = mix(c, mix(vec3(.72, .52, .43), vec3(.45, .57, .66), step(.86, r)), clamp(mix(on * step(.8, r) * (.6 + .4 * blink), .03, blur), 0., 1.) * .8);
             #else
               c += mix(vec3(1., .6, .36), vec3(.42, .72, 1.), step(.86, r)) * mix(on * blink, .07, blur) * 1.3;
             #endif
           }
         #elif MODE == 4
-          vec2 g = q.xy / dim.xy; c = ${pick('vec3(.17, .155, .18)', 'vec3(1., .985, .96)')} * shade;
+          vec2 g = q.xy / dim.xy; c = ${pick('vec3(.17, .155, .18)', 'vec3(.95, .925, .885)')} * shade;
           if (n.z > .5) {
-            vec3 hue = seed < .33 ? vec3(.95, .5, .3) : seed < .66 ? vec3(.36, .6, .95) : vec3(.95, .76, .5);
+            vec3 hue = seed < .33 ? vec3(.95, .5, .3) : seed < .66 ? vec3(.36, .6, .95) : vec3(.95, .76, .5); ${pick('', 'hue = mix(hue, vec3(.72, .68, .63), .48);')}
             vec2 a = (g - vec2(.5, .66)) * vec2(1., .72); float kind = fract(seed * 7.3), i = 0.;
             if (kind < .34) i = max(step(abs(a.x), .15) * step(abs(a.y + .05), .08), step(abs(a.x), .21 - (a.y - .03) * 1.5) * step(.03, a.y) * step(a.y, .16));
             else if (kind < .67) i = max(max(step(abs(a.x), .24) * step(abs(a.y + .01), .045), step(abs(a.x), .13) * step(abs(a.y - .06), .05)), step(length(vec2(abs(a.x) - .13, a.y + .06)), .045));
@@ -226,12 +236,12 @@ function boxes(w, list, mode) {
             if (g.y > .38) c = hue * ${pick('(.3 + g.y * .3)', '(.75 + g.y * .2)')};
             c = mix(c, vec3(1., .95, .88), i * .92);
             float bar = step(.08, g.x) * (step(g.x, .82) * step(abs(g.y - .27), .03) + step(g.x, .5) * step(abs(g.y - .14), .035));
-            c = mix(c, ${pick('vec3(.95, .85, .74)', 'vec3(.45, .38, .33)')}, bar * .75);
+            c = mix(c, ${pick('vec3(.95, .85, .74)', 'vec3(.62, .57, .52)')}, bar * .75);
           }
         #else
-          c = mix(${pick('vec3(1., .62, .38)', 'vec3(.86, .4, .2)')}, ${pick('vec3(.46, .72, 1.)', 'vec3(.2, .5, .84)')}, side) * (.35 + shade * .6);
+          c = mix(${pick('vec3(1., .62, .38)', 'vec3(.76, .5, .4)')}, ${pick('vec3(.46, .72, 1.)', 'vec3(.42, .58, .71)')}, side) * (.35 + shade * .6);
         #endif
-        c = mix(c, ${FOG}, 1. - exp(-max(dist - 4., 0.) * ${pick('.1', '.13')}));
+        c = mix(c, ${FOG}, 1. - exp(-max(dist - 4., 0.) * ${pick('.1', '.2')}));
         gl_FragColor = vec4(c, alpha * smoothstep(.02, .5, dist));
       }`
   }), list.length);
@@ -256,15 +266,15 @@ const cities = [
     const y = 1 - 2 * (i + .5) / total, lat = Math.asin(y) * 180 / Math.PI, lon = ((i * 137.50776) % 360) - 180;
     const k = Math.min(119, (90 - lat) / 1.5 | 0) * 240 + Math.min(239, (lon + 180) / 1.5 | 0);
     const land = bits[k >> 3] >> (k & 7) & 1;
-    if (land || i % 9 === 0) list.push({ at: spot(lon, lat).toArray(), color: land ? (R() < .25 ? CREAM : AMBER) : 0x3b5d86, glow: land ? .55 + R() * .5 : .35 });
+    if (land || i % 9 === 0) list.push({ at: spot(lon, lat).toArray(), color: land ? pick(R() < .25 ? CREAM : AMBER, R() < .5 ? 0xb39a83 : 0xab9079) : 0x3b5d86, glow: land ? .55 + R() * .5 : .35 });
   }
   const holder = { ...earth, root: globe };
   earth.wide = [dots(holder, list, pick(.021, .034))]; earth.routes = [];
-  const core = new T.Mesh(new T.SphereGeometry(RAD * .992, 64, 48), plain(earth, { color: pick(0x121019, 0xdde8ea) })); core.renderOrder = -2; globe.add(core);
+  const core = new T.Mesh(new T.SphereGeometry(RAD * .992, 64, 48), plain(earth, { color: pick(0x121019, 0xcdd7d5) })); core.renderOrder = -2; globe.add(core);
   const halo = new T.Mesh(new T.SphereGeometry(RAD * 1.16, 48, 32), new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.BackSide, blending: pick(T.AdditiveBlending, T.NormalBlending), uniforms: { alpha: earth.alpha },
     vertexShader: 'varying vec3 n, v; void main() { vec4 m = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(m.xyz); gl_Position = projectionMatrix * m; }',
-    fragmentShader: `uniform float alpha; varying vec3 n, v; void main() { float f = pow(clamp(dot(n, v), 0., 1.), 3.2); gl_FragColor = ${pick('vec4(vec3(1., .56, .34) * f * 1.5 * alpha, 1.)', 'vec4(.55, .74, .84, f * 1.5 * alpha)')}; }`
+    fragmentShader: `uniform float alpha; varying vec3 n, v; void main() { float f = pow(clamp(dot(n, v), 0., 1.), 3.2); gl_FragColor = ${pick('vec4(vec3(1., .56, .34) * f * 1.5 * alpha, 1.)', 'vec4(.68, .76, .77, f * 1.1 * alpha)')}; }`
   }));
   globe.add(halo); earth.wide.push(halo);
   // the route: raised arcs with a pulse that always travels from stop 1 to stop 4
@@ -274,12 +284,12 @@ const cities = [
     const curve = new T.CatmullRomCurve3(pts), arc = new T.Mesh(new T.TubeGeometry(curve, 60, .011, 6), new T.ShaderMaterial({
       transparent: true, uniforms: { time, reach, gate, alpha: earth.alpha, leg: { value: i } },
       vertexShader: 'varying float u; void main() { u = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `uniform float time, alpha, leg, reach, gate; varying float u; void main() { float gap = fract(time * .16 - (leg + u) / 3.6); vec3 k = mix(${pick('vec3(.95, .5, .28)', 'vec3(.75, .28, .13)')}, ${pick('vec3(1., .97, .9)', 'vec3(1., .72, .3)')}, smoothstep(.12, 0., gap)); float dim = mix(1., mix(.22, 1., step(leg + u, reach)), gate); gl_FragColor = ${pick('vec4(k * dim, alpha)', 'vec4(k, alpha * mix(.35, 1., dim))')}; }`
+      fragmentShader: `uniform float time, alpha, leg, reach, gate; varying float u; void main() { float gap = fract(time * .16 - (leg + u) / 3.6); vec3 k = mix(${pick('vec3(.95, .5, .28)', 'vec3(.66, .33, .22)')}, ${pick('vec3(1., .97, .9)', 'vec3(.86, .62, .4)')}, smoothstep(.12, 0., gap)); float dim = mix(1., mix(.22, 1., step(leg + u, reach)), gate); gl_FragColor = ${pick('vec4(k * dim, alpha)', 'vec4(k, alpha * mix(.35, 1., dim))')}; }`
     })); globe.add(arc); earth.wide.push(arc); earth.routes.push(curve);
   }
   cities.forEach(c => {
     c.v = spot(...c.at, RAD * 1.006);
-    const m = new T.Mesh(new T.SphereGeometry(.028, 16, 12), plain(earth, { color: pick(0xffffff, 0x7a2d16) })); m.position.copy(c.v); globe.add(m); c.pin = m;
+    const m = new T.Mesh(new T.SphereGeometry(.028, 16, 12), plain(earth, { color: pick(0xffffff, 0x8a4630) })); m.position.copy(c.v); globe.add(m); c.pin = m;
     c.el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'city', textContent: c.name }));
   });
   earth.stops = [HOME, ...cities.map(c => c.at)].map(([lon, lat]) => new T.Quaternion().setFromEuler(new T.Euler(lat * Math.PI / 180, 0, 0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -lon * Math.PI / 180, 0))));
@@ -289,7 +299,7 @@ const cities = [
 
 // ---- 1: four cities at night, suggested rather than mapped
 const lit = (w, opt) => plain(w, { roughness: .8, metalness: .1, ...opt }, T.MeshStandardMaterial);
-const lights = w => { w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(.55, 1.5))); const a = new T.DirectionalLight(0xffc9a0, 2.6); a.position.set(-3, 4, 5); const b = new T.DirectionalLight(0x6cb2ff, 1.4); b.position.set(4, 2, -3); w.scene.add(a, b); };
+const lights = w => { w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(.55, 1.7))); const a = new T.DirectionalLight(pick(0xffc9a0, 0xffeedd), pick(2.6, 1.5)); a.position.set(-3, 4, 5); const b = new T.DirectionalLight(pick(0x6cb2ff, 0xdfe8ee), pick(1.4, .6)); b.position.set(4, 2, -3); w.scene.add(a, b); };
 function city(w, o) {
   const town = new T.Group(); town.rotation.y = o.yaw || 0; w.root.add(town); lights(w);
   const h = { ...w, root: town }, list = [], cars = [], river = o.river, half = o.width, N0 = o.reach || 4;
@@ -303,19 +313,19 @@ function city(w, o) {
     }
   }
   boxes(h, list, 0);
-  const ground = new T.Mesh(new T.CircleGeometry(4.4, 64), plain(w, { color: pick(o.ground || 0x121117, o.dayGround || 0xe4d9c5) })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.004; ground.renderOrder = -3; town.add(ground);
+  const ground = new T.Mesh(new T.CircleGeometry(4.4, 64), plain(w, { color: pick(o.ground || 0x121117, o.dayGround || 0xd9cfbd) })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.004; ground.renderOrder = -3; town.add(ground);
   const shape = new T.Shape(), at = i => -4.2 + i * .21, wide = x => half * (o.flare ? 1 + Math.max(0, x) * o.flare : 1);
   for (let i = 0; i <= 40; i++) shape[i ? 'lineTo' : 'moveTo'](at(i), -river(at(i)) + wide(at(i))); for (let i = 40; i >= 0; i--) shape.lineTo(at(i), -river(at(i)) - wide(at(i)));
-  const water = new T.Mesh(new T.ShapeGeometry(shape), plain(w, { color: pick(0x17304c, 0x86b9d3) })); water.rotation.x = -Math.PI / 2; water.position.y = .016; /* just above the traffic, so no car drives across it */ water.renderOrder = -2; town.add(water);
-  for (let i = 0; i < (weak ? 500 : 1200); i++) {
+  const water = new T.Mesh(new T.ShapeGeometry(shape), plain(w, { color: pick(0x17304c, 0x9fb9c0) })); water.rotation.x = -Math.PI / 2; water.position.y = .016; /* just above the traffic, so no car drives across it */ water.renderOrder = -2; town.add(water);
+  for (let i = 0; i < (weak ? 500 : 1200) * pick(1, .3); i++) {
     const lane = (Math.floor(jit(42)) + .5) * .19, side = R() < .5 ? -1 : 1, axis = R() < .5 ? 1 : 2;
     if (Math.abs(lane) < (axis === 1 ? .5 : .32)) continue;
-    cars.push({ at: axis === 1 ? [jit(6), .012, lane + side * .012] : [lane + side * .012, .012, jit(6)], axis, span: 3, speed: side * (.05 + R() * .05), color: side > 0 ? CREAM : 0xff7a48, glow: 1.3 });
+    cars.push({ at: axis === 1 ? [jit(6), .012, lane + side * .012] : [lane + side * .012, .012, jit(6)], axis, span: 3, speed: side * (.05 + R() * .05), color: side > 0 ? CREAM : 0xff7a48, glow: pick(1.3, .55) });
   }
   dots(h, cars, .026);
   // the building we fall into; its lid fades on approach
   const hub = new T.Group(), size = new T.BoxGeometry(.46, .17, .8);
-  w.lid = new T.MeshBasicMaterial({ color: pick(0x2a2630, 0xfffaf2), transparent: true }); hub.add(new T.Mesh(size, w.lid));
+  w.lid = new T.MeshBasicMaterial({ color: pick(0x2a2630, 0xe6dccc), transparent: true }); hub.add(new T.Mesh(size, w.lid));
   hub.add(line(w, new T.EdgesGeometry(size), AMBER, 1)); hub.position.set(0, .085, -.28); w.root.add(hub);
   // plain solid blocks for landmarks
   return (blocks, color) => { const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), lit(w, { color }), blocks.length), e = new T.Object3D(); blocks.forEach((b, i) => { e.position.set(b[0], b[1], b[2]); e.scale.set(b[3], b[4], b[5]); e.rotation.z = b[6] || 0; e.updateMatrix(); m.setMatrixAt(i, e.matrix); }); m.frustumCulled = false; town.add(m); return town; };
@@ -325,10 +335,15 @@ const tags = [], tag = (chapter, text, at, parent, below) => { const el = docume
 const put = (w, town, geo, color, at, extra) => { const m = new T.Mesh(geo, lit(w, { color, ...extra })); m.position.set(...at); town.add(m); return m; };
 const box = (x, y, z) => new T.BoxGeometry(x, y, z), tubeOf = (r1, r2, h, n = 24, open) => new T.CylinderGeometry(r1, r2, h, n, 6, open);
 const roof = (w, h, d) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; };
+function runway(w) {
+  const strip = new T.Mesh(new T.PlaneGeometry(.15, 1.35), plain(w, { color: pick(0x2b2c34, 0xa8a097) })); strip.rotation.order = 'YXZ'; strip.rotation.set(-Math.PI / 2, Math.atan(.38), 0); strip.position.set(-.43, .015, -1.66); w.root.add(strip);
+  const lamps = []; for (let i = 0; i <= 18; i++) { const q = i / 18 - .5; for (const side of [-1, 0, 1]) { const z = -1.66 - q * 1.35 * .935, x = -.43 - q * 1.35 * .355; if (side || i % 2) lamps.push({ at: [x + side * .078, .018, z], color: side ? 0xffd28a : 0xffffff, glow: side ? 1 : .7 }); } }
+  dots(w, lamps, .028);
+}
 { // Asyut: a wide Nile and fields around a small, low city
-  const river = x => .95 + .14 * Math.sin(x * .9), w = worlds[6], add = city(w, { river, width: .26, yaw: 1.15, gaps: .12, thin: .2, tall: .75, reach: 3.2, ground: 0x121411, dayGround: 0xd9dbb8, skip: (x, z) => Math.hypot(x + .5, z - .4) < .2 || (Math.abs(x - .45) < 1.05 && z < -1.02 && z > -1.75) || (Math.abs(x - .1) < .09 && Math.abs(z - river(x)) < .5) });
+  const river = x => .95 + .14 * Math.sin(x * .9), w = worlds[6], add = city(w, { river, width: .26, yaw: 1.15, gaps: .12, thin: .2, tall: .75, reach: 3.2, ground: 0x121411, dayGround: 0xcfceb4, skip: (x, z) => Math.hypot(x + .5, z - .4) < .2 || (Math.abs(x - .45) < 1.05 && z < -1.02 && z > -1.75) || (Math.abs(x - .1) < .09 && Math.abs(z - river(x)) < .5) });
   const fields = []; for (let i = 0; i < 420; i++) { const x = jit(8), z = river(x) + (R() < .5 ? -1 : 1) * (.42 + R() * 2.4), d = Math.hypot(x, z); if (d > 4.1 || d < 1.5) continue; fields.push([x, .004, z, .2 + R() * .2, .006, .1 + R() * .12]); }
-  const town = add(fields, pick(0x2c5a3a, 0x86ad63)), stone = pick(0xcdb393, 0xd2b48c), warm = { emissive: pick(0x2c1c0e, 0x000000) };
+  const town = add(fields, pick(0x2c5a3a, 0xa9b38a)), stone = pick(0xcdb393, 0xc7b394), warm = { emissive: pick(0x2c1c0e, 0x000000) };
   // the barrage: a road on a long row of arches, with a gatehouse at each bank
   const bx = .1, bz = river(bx), len = .6; put(w, town, box(.07, .022, len), stone, [bx, .085, bz], warm);
   for (const side of [-1, 1]) put(w, town, box(.008, .016, len), stone, [bx + side * .033, .102, bz], warm);
@@ -337,38 +352,40 @@ const roof = (w, h, d) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.line
   for (const end of [-1, 1]) for (const side of [-1, 1]) { put(w, town, box(.034, .16, .034), stone, [bx + side * .036, .08, bz + end * len / 2], warm); put(w, town, box(.044, .014, .044), stone, [bx + side * .036, .163, bz + end * len / 2], warm); }
   const foam = new T.Mesh(new T.PlaneGeometry(.1, .48), plain(w, { color: 0xffffff, opacity: pick(.28, .6) })); foam.rotation.x = -Math.PI / 2; foam.position.set(bx - .09, .018, bz); town.add(foam);
   // a mosque with one tall minaret
-  const mx = -.5, mz = .4, white = pick(0xe6d6bd, 0xf3e8d3); put(w, town, box(.2, .08, .17), white, [mx, .04, mz], warm); put(w, town, tubeOf(.05, .052, .03), white, [mx, .095, mz], warm); put(w, town, new T.SphereGeometry(.05, 28, 14, 0, TAU, 0, Math.PI / 2), pick(0x6fae98, 0x5f9d86), [mx, .11, mz], warm);
+  const mx = -.5, mz = .4, white = pick(0xe6d6bd, 0xe3d8c4); put(w, town, box(.2, .08, .17), white, [mx, .04, mz], warm); put(w, town, tubeOf(.05, .052, .03), white, [mx, .095, mz], warm); put(w, town, new T.SphereGeometry(.05, 28, 14, 0, TAU, 0, Math.PI / 2), pick(0x6fae98, 0x5f9d86), [mx, .11, mz], warm);
   put(w, town, box(.036, .16, .036), white, [mx + .1, .08, mz + .085], warm); put(w, town, tubeOf(.014, .016, .2), white, [mx + .1, .26, mz + .085], warm); for (const y of [.25, .34]) put(w, town, tubeOf(.024, .018, .012), white, [mx + .1, y, mz + .085], warm); put(w, town, new T.ConeGeometry(.015, .07, 20), pick(0x6fae98, 0x5f9d86), [mx + .1, .395, mz + .085], warm);
   // the western mountain, with the Durunka monastery stepping up its side
   const hill = new T.PlaneGeometry(2.1, .8, 60, 22), hp = hill.attributes.position, rise = (x, v) => { const edge = smooth(1.05, .72, Math.abs(x)), face = smooth(-.4, -.02, v) * smooth(.4, .28, v); return edge * face * (.34 + .05 * Math.sin(x * 5.2) + .03 * Math.sin(x * 13 + v * 9)) + edge * face * .02 * Math.sin(x * 31 + v * 23); };
   for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), v = hp.getY(i); hp.setXYZ(i, x, rise(x, v), -v); } // v runs away from us once flipped
   { const index = hill.index.array; for (let i = 0; i < index.length; i += 3) { const a = index[i]; index[i] = index[i + 1]; index[i + 1] = a; } } hill.computeVertexNormals();
-  put(w, town, hill, pick(0x6b5038, 0xd6b487), [.45, 0, -1.38], { flatShading: true, side: T.DoubleSide });
-  for (const [x, v, a, h] of [[-.2, -.29, .16, .07], [-.05, -.25, .15, .09], [.1, -.27, .14, .07], [-.13, -.19, .13, .07], [.03, -.16, .14, .08], [.17, -.19, .1, .06]]) { const y = rise(x, v); put(w, town, box(a, h, .07), pick(0xe2cba8, 0xf4e6cc), [.45 + x, y + h / 2 - .02, -1.38 - v], warm);
+  put(w, town, hill, pick(0x6b5038, 0xcbb596), [.45, 0, -1.38], { flatShading: true, side: T.DoubleSide });
+  for (const [x, v, a, h] of [[-.2, -.29, .16, .07], [-.05, -.25, .15, .09], [.1, -.27, .14, .07], [-.13, -.19, .13, .07], [.03, -.16, .14, .08], [.17, -.19, .1, .06]]) { const y = rise(x, v); put(w, town, box(a, h, .07), pick(0xe2cba8, 0xe3d6bf), [.45 + x, y + h / 2 - .02, -1.38 - v], warm);
     for (let k = 0; k < 4; k++) { const m = new T.Mesh(box(.01, .018, .002), plain(w, { color: pick(0xffdf9c, 0x6b5a48) })); m.position.set(.45 + x + (k - 1.5) * a * .22, y + h / 2 - .015, -1.38 - v + .036); town.add(m); } }
-  for (const x of [-.04, .1]) { const y = rise(x, -.13); put(w, town, box(.026, .15, .026), pick(0xe2cba8, 0xf4e6cc), [.45 + x, y + .06, -1.25], warm); put(w, town, new T.SphereGeometry(.018, 16, 10), pick(0xc98a5a, 0xb8764a), [.45 + x, y + .145, -1.25], warm); }
+  for (const x of [-.04, .1]) { const y = rise(x, -.13); put(w, town, box(.026, .15, .026), pick(0xe2cba8, 0xe3d6bf), [.45 + x, y + .06, -1.25], warm); put(w, town, new T.SphereGeometry(.018, 16, 10), pick(0xc98a5a, 0xb8764a), [.45 + x, y + .145, -1.25], warm); }
   // feluccas
   for (const [x, off, turn] of [[-.35, .08, -.45], [.5, -.1, -.85], [.85, .08, -.5], [-.85, -.06, -.8]]) { const g = new T.Group(); g.position.set(x, .016, river(x) + off); g.rotation.y = turn; g.scale.setScalar(1.7); town.add(g);
     const hull = put(w, g, new T.SphereGeometry(.03, 16, 8, 0, TAU, Math.PI / 2, Math.PI / 2), pick(0x8a5a3a, 0x7a4a2c), [0, .012, 0]); hull.scale.set(1.5, .5, .5);
     const cloth = new T.Shape(); cloth.moveTo(-.035, 0); cloth.lineTo(.03, .012); cloth.lineTo(.012, .11); put(w, g, new T.ShapeGeometry(cloth), 0xfff6e6, [0, .014, 0], { side: T.DoubleSide, emissive: pick(0x4a3c2c, 0x000000) }); }
 }
 { // Cairo: dense, with the Nile through it and three pyramids at the edge
-  const w = worlds[7], town = city(w, { river: x => .78 + .1 * Math.sin(x * 1.1), width: .2, yaw: .9, gaps: .02, tall: .8, skip: (x, z) => x > -1.03 && x < .77 && z > 1.12 && z < 2.1 })([[-.13, .002, 1.61, 1.7, .006, .94]], pick(0x4a3a28, 0xe9d3a4));
-  for (const [x, z, r] of [[-.6, 1.47, .34], [-.01, 1.62, .31], [.45, 1.76, .19]]) { const p = new T.Mesh(new T.ConeGeometry(r, r * .95, 4), lit(w, { color: pick(0xd9a066, 0xc98d4c), flatShading: true })); p.rotation.y = Math.PI / 4; p.position.set(x, r * .475, z); town.add(p); }
+  const w = worlds[7], town = city(w, { river: x => .78 + .1 * Math.sin(x * 1.1), width: .2, yaw: .9, gaps: .02, tall: .8, skip: (x, z) => x > -1.03 && x < .77 && z > 1.12 && z < 2.1 })([[-.13, .002, 1.61, 1.7, .006, .94]], pick(0x4a3a28, 0xd8c7a4));
+  for (const [x, z, r] of [[-.6, 1.47, .34], [-.01, 1.62, .31], [.45, 1.76, .19]]) { const p = new T.Mesh(new T.ConeGeometry(r, r * .95, 4), lit(w, { color: pick(0xd9a066, 0xc4a57c), flatShading: true })); p.rotation.y = Math.PI / 4; p.position.set(x, r * .475, z); town.add(p); }
 
   // Cairo Tower on its island in the Nile
-  const x = -.42, z = .78 + .1 * Math.sin(x * 1.1), isle = put(w, town, new T.CylinderGeometry(.1, .1, .014, 40), pick(0x3f6b3c, 0x7fae63), [x, .015, z]); isle.scale.x = 2.6;
+  const x = -.42, z = .78 + .1 * Math.sin(x * 1.1), isle = put(w, town, new T.CylinderGeometry(.1, .1, .014, 40), pick(0x3f6b3c, 0xa3ae82), [x, .015, z]); isle.scale.x = 2.6;
   put(w, town, tubeOf(.05, .06, .03), 0xc9a27a, [x, .025, z]);
   put(w, town, tubeOf(.017, .028, .5), 0xf2d3a8, [x, .28, z], { emissive: pick(0x7a4a20, 0x000000) });
   const lattice = line(w, new T.WireframeGeometry(new T.CylinderGeometry(.021, .034, .5, 12, 16, true)), 0xffc078, pick(.8, .3)); lattice.position.set(x, .28, z); town.add(lattice);
   put(w, town, tubeOf(.046, .019, .05), 0xffd9a0, [x, .555, z], { emissive: pick(0x9a5a20, 0x000000) }); put(w, town, tubeOf(.03, .034, .035), 0xf2d3a8, [x, .597, z], { emissive: pick(0x7a4a20, 0x000000) }); put(w, town, tubeOf(.002, .006, .13, 8), 0xffffff, [x, .68, z]);
 
 }
+const clear = (x, z) => z < -.95 && z > -2.5 && Math.abs(x + .33 - (z + 1.4) * .38) < .3; // room for a runway
 { // Gdansk: the river opens to the port, lined with cranes
   const river = x => .8 + .1 * Math.sin(x * 1.4), w = worlds[8], cranes = [];
-  const add = city(w, { river, width: .13, flare: .55, yaw: .35, gaps: .16, tall: .9, skip: (x, z) => (x > .5 && Math.abs(z - river(x)) < .13 * (1 + x * .55) + .2) || (x > -.42 && x < .74 && z > .36 && z < .8) || Math.hypot((x + .66) / 1.3, z - .12) < .27 });
+  const add = city(w, { river, width: .13, flare: .55, yaw: .35, gaps: .16, tall: .9, skip: (x, z) => clear(x * Math.cos(.35) + z * Math.sin(.35), z * Math.cos(.35) - x * Math.sin(.35)) || (x > .5 && Math.abs(z - river(x)) < .13 * (1 + x * .55) + .2) || (x > -.42 && x < .74 && z > .36 && z < .8) || Math.hypot((x + .66) / 1.3, z - .12) < .27 });
   for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const x = .75 + i * .3, z = river(x) + s * (.13 * (1 + x * .55) + .07); cranes.push([x - .03, .11, z, .012, .22, .012], [x + .03, .11, z, .012, .22, .012], [x, .22, z, .08, .014, .014], [x, .225, z - s * .06, .014, .012, .24], [x, .27, z, .01, .1, .01]); }
-  const town = add(cranes, 0xff8a52), brick = 0xb0573a, tiles = 0x7c3626;
+  runway(w);
+  const town = add(cranes, pick(0xff8a52, 0xc08a6c)), brick = pick(0xb0573a, 0xb07e68), tiles = pick(0x7c3626, 0x96665a);
   // St. Mary's: a huge brick church with a blunt square tower
   const cx = -.66, cz = .12; put(w, town, box(.42, .17, .15), brick, [cx, .085, cz]); const nave = put(w, town, roof(.17, .1, .42), tiles, [cx, .17, cz]); nave.rotation.y = Math.PI / 2;
   put(w, town, box(.2, .16, .3), brick, [cx + .06, .08, cz]); put(w, town, roof(.2, .09, .3), tiles, [cx + .06, .16, cz]);
@@ -381,16 +398,14 @@ const roof = (w, h, d) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.line
   line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([zx, .19, zz + .11, zx, .02, zz + .11], 3)), CREAM, .9); town.add(w.root.children.pop());
 
   // merchants' houses, tall and narrow, one gable each
-  [0xd9a441, 0xc8664a, 0xe8dcc6, 0x6f9a8d, 0xd98a5c, 0x8ea6bd, 0xe0c27a, 0xb5533c, 0xdfe3d2].forEach((color, i) => { const x = .0 + i * .074, z = river(x) - .2, h = .13 + (i * 7 % 5) * .012; put(w, town, box(.066, h, .1), color, [x, h / 2, z], { emissive: pick(0x2a1408, 0x000000) }); put(w, town, roof(.066, .06, .1), tiles, [x, h, z]);
-    for (let r = 0; r < 3; r++) for (const a of [-1, 1]) { const m = new T.Mesh(box(.012, .018, .002), plain(w, { color: pick(0xffdf9c, 0x4c5a68) })); m.position.set(x + a * .015, .035 + r * .036, z + .051); town.add(m); } });
+  (DAY ? [0xd2bd8e, 0xc09a88, 0xdcd3c3, 0x9db0a6, 0xccab90, 0xa9b4bd, 0xd4c4a0, 0xb58c7e, 0xd2d4ca] : [0xd9a441, 0xc8664a, 0xe8dcc6, 0x6f9a8d, 0xd98a5c, 0x8ea6bd, 0xe0c27a, 0xb5533c, 0xdfe3d2]).forEach((color, i) => { const x = .0 + i * .074, z = river(x) - .2, h = .13 + (i * 7 % 5) * .012; put(w, town, box(.066, h, .1), color, [x, h / 2, z], { emissive: pick(0x2a1408, 0x000000) }); put(w, town, roof(.066, .06, .1), tiles, [x, h, z]);
+    for (let r = 0; r < 3; r++) for (const a of [-1, 1]) { const m = new T.Mesh(box(.012, .018, .002), plain(w, { color: pick(0xffdf9c, 0x8b8d8e) })); m.position.set(x + a * .015, .035 + r * .036, z + .051); town.add(m); } });
 
 }
 { // Dublin: the Liffey, its bridges and one very thin spire
   const river = x => .62 + .16 * Math.sin(x * 1.25), bridges = [];
   const add = city(worlds[1], { river, width: .09, yaw: 0, gaps: .12, tall: .85, skip: (x, z) => (Math.abs(x - .3) < .24 && Math.abs(z - .47) < .12) || Math.hypot(x - 1.32, z - 1.12) < .24 || z < -.95 && z > -2.5 && Math.abs(x + .33 - (z + 1.4) * .38) < .3 });
-  const strip = new T.Mesh(new T.PlaneGeometry(.15, 1.35), plain(worlds[1], { color: pick(0x2b2c34, 0x8d8b8a) })); strip.rotation.set(-Math.PI / 2, 0, -Math.atan(.38)); strip.rotation.order = 'YXZ'; strip.rotation.set(-Math.PI / 2, Math.atan(.38), 0); strip.position.set(-.43, .003, -1.66); worlds[1].root.add(strip);
-  const lamps = []; for (let i = 0; i <= 18; i++) { const q = i / 18 - .5; for (const side of [-1, 0, 1]) { const z = -1.66 - q * 1.35 * .935, x = -.43 - q * 1.35 * .355; if (side || i % 2) lamps.push({ at: [x + side * .078, .008, z], color: side ? 0xffd28a : 0xffffff, glow: side ? 1 : .7 }); } }
-  dots(worlds[1], lamps, .028);
+  runway(worlds[1]);
   for (let i = -6; i <= 6; i++) if (i !== 1) bridges.push([i * .57 + .1, .018, river(i * .57 + .1), .05, .012, .24]);
   add([...bridges], pick(0xe8d8c4, 0xb9a58c)); add([[-.42, .42, .28, .012, .84, .012]], pick(0xe8d8c4, 0x77838f));
   const w = worlds[1], town = w.root;
@@ -411,13 +426,21 @@ const roof = (w, h, d) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.line
 }
 
 // ---- journeys: a train down the Nile valley, then two flights
-const near = { value: 0 }, valley = new T.Group(), train = new T.Group(), plane = new T.Group(), lander = new T.Group();
-// from high over the bay, a banked turn left, then down to the runway
-const glide = new T.CatmullRomCurve3([[1.75, 2.75, 3.1], [.95, 2.3, 3.35], [.2, 1.45, 2.5], [.02, .62, .75], [-.2, .13, -.85], [-.33, .035, -1.4], [-.56, .035, -2.0]].map(p => new T.Vector3(...p)), false, 'centripetal');
+const near = { value: 0 }, valley = new T.Group(), train = new T.Group(), plane = new T.Group();
+const sky = { scene: new T.Scene(), root: null, fades: [], parked: {} }; sky.root = sky.scene; lights(sky); sky.scene.add(plane);
+// final approach over each city, by chapter: Gdansk is nearly straight in, Dublin needs a right turn onto the runway
+const approach = pts => new T.CatmullRomCurve3([...pts, [-.177, .12, -1], [-.33, .044, -1.4], [-.56, .044, -2]].map(p => new T.Vector3(...p)), false, 'centripetal');
+const glides = { 4: approach([[1.15, 1.75, 2.5], [.78, 1.2, 1.5], [.42, .7, .5], [.09, .34, -.3]]), 6: approach([[2.5, 1.7, .95], [1.6, 1.45, 1.25], [.85, 1.12, 1.15], [.45, .74, .5], [.09, .34, -.3]]) };
+const pose = () => ({ p: new T.Vector3(), q: new T.Quaternion(), s: new T.Vector3() }), airA = pose(), airB = pose(), rig = new T.Object3D();
+const glideTo = (curve, k, o) => { // nose along the path, banking into the turn
+  const x = curve.getTangentAt(k), ahead = curve.getTangentAt(Math.min(1, k + .05)), turn = x.x * ahead.z - x.z * ahead.x;
+  const y = new T.Vector3(0, 1, 0).cross(x).normalize(), z = x.clone().cross(y);
+  o.position.copy(curve.getPointAt(k)); o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); o.rotateX(clamp(turn * 1.9, -.6, .6) * smooth(.15, .5, o.position.y));
+};
 {
   const w = earth, own = { ...earth, root: globe, alpha: near };
-  w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(1.1, 1.7))); const sun = new T.DirectionalLight(0xffd9b8, 3); sun.position.set(-3, 3, 5); w.scene.add(sun);
-  globe.add(valley, train, plane);
+  w.scene.add(new T.AmbientLight(pick(0xffe6d0, 0xffffff), pick(1.1, 1.8))); const sun = new T.DirectionalLight(pick(0xffd9b8, 0xffeedd), pick(3, 1.7)); sun.position.set(-3, 3, 5); w.scene.add(sun);
+  globe.add(valley, train);
   const path = (pts, r) => new T.CatmullRomCurve3(pts.map(p => spot(...p, RAD * r)));
   // the ground: a night map painted from real coastlines, wide and coarse first, then the Nile in detail
   const nile = [[32.9, 22.6], [32.9, 24.09], [32.6, 25.3], [32.72, 26.16], [31.75, 26.5], [31.3, 27.2], [30.86, 27.73], [30.78, 28.1], [31.1, 29.07], [31.28, 29.85], [31.24, 30.1]];
@@ -427,21 +450,21 @@ const glide = new T.CatmullRomCurve3([[1.75, 2.75, 3.1], [.95, 2.3, 3.35], [.2, 
   const ground = (text, q, [x0, y0, x1, y1], size, fine, radius, order) => {
     const c = document.createElement('canvas'), k = size / (x1 - x0); c.width = size; c.height = Math.round((y1 - y0) * k);
     const g = c.getContext('2d'), X = x => (x - x0) * k, Y = y => (y1 - y) * k; g.lineJoin = g.lineCap = 'round';
-    g.fillStyle = pick('#0d1b2c', '#a8d0de'); g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = pick('#0d1b2c', '#b4c8ca'); g.fillRect(0, 0, c.width, c.height);
     const shore = new Path2D(); rings(text).forEach(r => { r.forEach((p, i) => shore[i ? 'lineTo' : 'moveTo'](X(p[0] / q), Y(p[1] / q))); shore.closePath(); });
-    for (const [w, a] of [[.5, .1], [.26, .14], [.1, .2]]) { g.lineWidth = w * k; g.strokeStyle = pick(`rgba(74,132,190,${a})`, `rgba(240,250,252,${a * 1.6})`); g.stroke(shore); }
-    g.save(); g.clip(shore, 'evenodd'); g.fillStyle = pick('#33251b', '#ecd9b6'); g.fillRect(0, 0, c.width, c.height);
+    for (const [w, a] of [[.5, .1], [.26, .14], [.1, .2]]) { g.lineWidth = w * k; g.strokeStyle = pick(`rgba(74,132,190,${a})`, `rgba(226,234,234,${a})`); g.stroke(shore); }
+    g.save(); g.clip(shore, 'evenodd'); g.fillStyle = pick('#33251b', '#dccfb8'); g.fillRect(0, 0, c.width, c.height);
     if (fine) {
       g.lineWidth = .012 * k; // dunes
-      for (let i = 0; i < 150; i++) { g.strokeStyle = pick(`rgba(226,164,108,${.05 + (i % 5 === 0) * .07})`, `rgba(150,96,48,${.1 + (i % 5 === 0) * .1})`); g.beginPath(); for (let x = x0; x <= x1; x += .06) { const y = y0 + i * .075 + Math.sin(x * 1.7 + i * .13) * .16 + Math.sin(x * 4.1 + i * .31) * .04; g[x === x0 ? 'moveTo' : 'lineTo'](X(x), Y(y)); } g.stroke(); }
+      for (let i = 0; i < 150; i++) { g.strokeStyle = pick(`rgba(226,164,108,${.05 + (i % 5 === 0) * .07})`, `rgba(140,108,76,${.05 + (i % 5 === 0) * .05})`); g.beginPath(); for (let x = x0; x <= x1; x += .06) { const y = y0 + i * .075 + Math.sin(x * 1.7 + i * .13) * .16 + Math.sin(x * 4.1 + i * .31) * .04; g[x === x0 ? 'moveTo' : 'lineTo'](X(x), Y(y)); } g.stroke(); }
       const stroke = (w, color) => { g.lineWidth = w * k; g.strokeStyle = color; lonlat.forEach(a => { g.beginPath(); a.getPoints(120).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.y))); g.stroke(); }); };
       const fan = new Path2D(); [[31.24, 30.05], [30.85, 30.35], [30.3, 30.8], [29.9, 31.2], [30.3, 31.6], [31.1, 31.7], [31.9, 31.6], [32.2, 31.1], [31.8, 30.65], [31.45, 30.25]].forEach((p, i) => fan[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); fan.closePath();
-      stroke(.46, pick('rgba(52,92,58,.35)', 'rgba(150,184,104,.4)')); stroke(.32, pick('rgba(56,112,66,.6)', 'rgba(134,176,92,.7)'));
-      g.strokeStyle = pick('rgba(52,92,58,.45)', 'rgba(150,184,104,.5)'); g.lineWidth = .22 * k; g.stroke(fan); g.fillStyle = pick('#35673f', '#8fb868'); g.fill(fan);
+      stroke(.46, pick('rgba(52,92,58,.35)', 'rgba(160,172,128,.4)')); stroke(.32, pick('rgba(56,112,66,.6)', 'rgba(152,168,118,.6)'));
+      g.strokeStyle = pick('rgba(52,92,58,.45)', 'rgba(160,172,128,.45)'); g.lineWidth = .22 * k; g.stroke(fan); g.fillStyle = pick('#35673f', '#a3b083'); g.fill(fan);
       g.beginPath(); g.ellipse(X(30.75), Y(29.35), .24 * k, .16 * k, 0, 0, TAU); g.fill();
-      stroke(.22, pick('#3b7347', '#83b05c')); stroke(.105, pick('#2b6aa8', '#4f9ccb')); stroke(.062, pick('#5aa9f0', '#2f83bd'));
+      stroke(.22, pick('#3b7347', '#9bac7c')); stroke(.105, pick('#2b6aa8', '#8fb0bd')); stroke(.062, pick('#5aa9f0', '#6f9bb0'));
     }
-    g.restore(); g.lineWidth = (fine ? .018 : .1) * k; g.strokeStyle = fine ? pick('rgba(240,186,132,.75)', 'rgba(140,92,52,.7)') : pick('rgba(200,150,105,.35)', 'rgba(150,104,66,.35)'); g.stroke(shore);
+    g.restore(); g.lineWidth = (fine ? .018 : .1) * k; g.strokeStyle = fine ? pick('rgba(240,186,132,.75)', 'rgba(140,112,84,.55)') : pick('rgba(200,150,105,.35)', 'rgba(150,104,66,.35)'); g.stroke(shore);
     if (fine) {
       g.textAlign = 'center'; g.fillStyle = pick('rgba(236,212,186,.5)', 'rgba(104,70,40,.6)'); g.font = `italic 500 ${.17 * k}px Geist, sans-serif`;
       for (const [t, x, y] of [['Western Desert', 29.2, 28.35], ['Eastern Desert', 32.25, 28.3], ['Sinai', 33.75, 29.45], ['Red Sea', 34.5, 27.1]]) g.fillText(t, X(x), Y(y));
@@ -461,7 +484,7 @@ const glide = new T.CatmullRomCurve3([[1.75, 2.75, 3.1], [.95, 2.3, 3.35], [.2, 
   lonlat.forEach((a, n) => { for (let i = 0; i < 240; i++) { const p = a.getPoint(R()); if (p.y > 24) town(p.x + jit(n ? .7 : .26), p.y + jit(.1), .02, 2, .55); } });
   dots(own, list, .0009);
   earth.stations = [['Minya', 30.66, 28.1], ['Beni Suef', 30.97, 29.07]].map(([name, x, y]) => {
-    const m = new T.Mesh(new T.SphereGeometry(.0013, 12, 8), plain(w, { color: pick(0xffffff, 0x7a2d16) })), v = spot(x, y, RAD * 1.0008); m.position.copy(v); valley.add(m);
+    const m = new T.Mesh(new T.SphereGeometry(.0013, 12, 8), plain(w, { color: pick(0xffffff, 0x8a4630) })), v = spot(x, y, RAD * 1.0008); m.position.copy(v); valley.add(m);
     const el = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'city', textContent: name })); el.style.fontSize = '.8rem'; el.style.fontWeight = 500; return { v, el };
   });
   // the line keeps to the west bank and lights up behind the train
@@ -492,25 +515,26 @@ const glide = new T.CatmullRomCurve3([[1.75, 2.75, 3.1], [.95, 2.3, 3.35], [.2, 
   // a plain airliner, nose along +x
   const airliner = (w, plane) => {
   const part = (group, geo, color, at, extra) => { const m = new T.Mesh(geo, lit(w, { color, roughness: .4, ...extra })); m.position.set(...at); group.add(m); return m; };
-  const body = new T.CapsuleGeometry(.0125, .15, 8, 24); body.rotateZ(Math.PI / 2); part(plane, body, pick(0xf7efe4, 0x42596b), [0, 0, 0]);
+  const body = new T.CapsuleGeometry(.0125, .15, 8, 24); body.rotateZ(Math.PI / 2); part(plane, body, pick(0xf7efe4, 0x5b6d7a), [0, 0, 0]);
   const wing = (pts, d) => { const s = new T.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](...p)); return new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); };
   for (const y of [-1, 1]) {
-    part(plane, wing([[.03, 0], [-.028, y * .098], [-.044, y * .098], [-.016, 0]], .0028), pick(0xe6dccf, 0x567084), [0, 0, -.006], { side: T.DoubleSide });
-    part(plane, wing([[-.06, 0], [-.086, y * .036], [-.096, y * .036], [-.084, 0]], .0022), pick(0xe6dccf, 0x567084), [0, 0, .003], { side: T.DoubleSide });
+    part(plane, wing([[.03, 0], [-.028, y * .098], [-.044, y * .098], [-.016, 0]], .0028), pick(0xe6dccf, 0x6d808d), [0, 0, -.006], { side: T.DoubleSide });
+    part(plane, wing([[-.06, 0], [-.086, y * .036], [-.096, y * .036], [-.084, 0]], .0022), pick(0xe6dccf, 0x6d808d), [0, 0, .003], { side: T.DoubleSide });
     const jet = new T.CylinderGeometry(.0062, .0052, .026, 16); jet.rotateZ(-Math.PI / 2); part(plane, jet, 0xf08a55, [.012, y * .036, -.012]);
   }
   const fin = wing([[-.058, .008], [-.088, .046], [-.1, .046], [-.09, .008]], .0026); fin.rotateX(Math.PI / 2); part(plane, fin, 0xf08a55, [0, .0013, 0], { side: T.DoubleSide });
   const glass = new T.Mesh(new T.SphereGeometry(.0104, 16, 12), plain(w, { color: 0x203a5c })); glass.position.set(.0745, 0, .0052); plane.add(glass);
   for (const [x, y, c] of [[-.036, .098, 0x4dff9a], [-.036, -.098, 0xff4d4d]]) { const m = new T.Mesh(new T.SphereGeometry(.0028, 10, 8), plain(w, { color: c })); m.position.set(x, y, -.004); plane.add(m); }
   };
-  airliner(w, plane); airliner(worlds[1], lander); worlds[1].root.add(lander); lander.traverse(m => { if (m.material) m.material.userData.solid = true; });
+  airliner(sky, plane);
+  for (const [chapter, i] of [[4, 8], [6, 1]]) { const o = new T.Group(); airliner(worlds[i], o); glideTo(glides[chapter], .999, o); o.scale.setScalar(1.05); worlds[i].root.add(o); sky.parked[chapter] = o; }
 }
 
 // ---- 2a: contest night. Desks below, a balloon above for each solved problem
 const bobbers = [];
 {
   const w = worlds[9]; lights(w);
-  const desks = [], screens = [], placed = [], colors = [0xff7d4f, 0xffc36b, 0x5aa8ff, 0xf25f7a, 0x6fd0a0, 0xc58bff].map(c => new T.Color(c));
+  const desks = [], screens = [], placed = [], colors = [0xff7d4f, 0xffc36b, 0x5aa8ff, 0xf25f7a, 0x6fd0a0, 0xc58bff].map((c, i) => new T.Color(pick(c, [0xd08e72, 0xd9b985, 0x86a6bf, 0xc98791, 0x93b39c, 0xab9abf][i])));
   const groups = Array.from({ length: 5 }, () => { const g = new T.Group(); w.root.add(g); bobbers.push(g); return { g, at: [], str: [] }; });
   for (let r = 0; r < 7; r++) for (let c = -3; c <= 3; c++) {
     const x = c * .95 + (r % 2 ? .2 : -.2), z = 2.6 - r * 1.05; desks.push([x, -1.25, z, .66, .04, .34], [x - .28, -1.42, z, .03, .32, .28], [x + .28, -1.42, z, .03, .32, .28]);
@@ -527,7 +551,7 @@ const bobbers = [];
     }
   }
   const mk = (list, mat) => { const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, list.length), x = new T.Matrix4(); list.forEach((b, i) => m.setMatrixAt(i, x.makeScale(b[3], b[4], b[5]).setPosition(b[0], b[1], b[2]))); m.frustumCulled = false; w.root.add(m); };
-  mk(desks, lit(w, { color: pick(0x4a3f3a, 0xb98f68) })); mk(screens, plain(w, { color: pick(0x9fd0ff, 0x3f78b0) }));
+  mk(desks, lit(w, { color: pick(0x4a3f3a, 0xb8a48f) })); mk(screens, plain(w, { color: pick(0x9fd0ff, 0x8a9fae) }));
   const ball = new T.SphereGeometry(.14, 24, 18); ball.scale(1, 1.2, 1);
   groups.forEach(({ g, at, str }) => {
     const m = new T.InstancedMesh(ball, lit(w, { roughness: .25, emissive: pick(0x221510, 0x000000) }), at.length), x = new T.Matrix4();
@@ -558,9 +582,9 @@ const bobbers = [];
   const tile = new T.Mesh(new T.PlaneGeometry(9, 16), new T.ShaderMaterial({
     transparent: true, uniforms: { alpha: w.alpha }, vertexShader: 'varying vec2 u; varying float d; void main() { u = position.xy; vec4 m = modelViewMatrix * vec4(position, 1.); d = -m.z; gl_Position = projectionMatrix * m; }',
     fragmentShader: `uniform float alpha; varying vec2 u; varying float d; void main() { vec2 f = abs(fract(u / .4) - .5); float g = smoothstep(.47, .5, max(f.x, f.y));
-      float shine = exp(-u.x * u.x * 3.) * .11; gl_FragColor = vec4(mix(${pick('vec3(.05, .047, .06) + vec3(1., .68, .46) * shine + g * .035', 'vec3(.86, .83, .78) + vec3(.6, .55, .5) * shine - g * .08')}, ${FOG}, 1. - exp(-d * .07)), alpha); }`
+      float shine = exp(-u.x * u.x * 3.) * .11; gl_FragColor = vec4(mix(${pick('vec3(.05, .047, .06) + vec3(1., .68, .46) * shine + g * .035', 'vec3(.82, .79, .74) + vec3(.4, .37, .34) * shine - g * .03')}, ${FOG}, 1. - exp(-d * .07)), alpha); }`
   })); tile.rotation.x = -Math.PI / 2; tile.position.set(0, -1.01, 3); w.root.add(tile);
-  const lamp = plain(w, { color: pick(0xffdcb8, 0xd9a878), opacity: .85 });
+  const lamp = plain(w, { color: pick(0xffdcb8, 0xd2bda3), opacity: .85 });
   for (let i = 0; i < 7; i++) { const m = new T.Mesh(new T.BoxGeometry(.9, .02, .07), lamp); m.position.set(0, 1.22, .5 + i * 1.1); w.root.add(m); }
   const cable = []; for (const x of [-.72, -.62, .62, .72]) cable.push(x, 1.1, -.3, x, 1.1, 9);
   line(w, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(cable, 3)), BLUE, .5);
@@ -597,10 +621,10 @@ const iris = { value: .3 };
   const metal = (color, rough) => plain(w, { color, roughness: rough, metalness: .55, side: T.DoubleSide }, T.MeshStandardMaterial);
   const body = new T.Shape(), a = 2.5, b = 1.62, c = .28; body.moveTo(-a + c, -b); body.lineTo(a - c, -b); body.quadraticCurveTo(a, -b, a, -b + c); body.lineTo(a, b - c); body.quadraticCurveTo(a, b, a - c, b); body.lineTo(-a + c, b); body.quadraticCurveTo(-a, b, -a, b - c); body.lineTo(-a, -b + c); body.quadraticCurveTo(-a, -b, -a + c, -b);
   body.holes.push(new T.Path().absarc(0, 0, 1.2, 0, TAU, true));
-  const shell = new T.Mesh(new T.ExtrudeGeometry(body, { depth: .5, bevelSize: .05, bevelThickness: .05, bevelSegments: 4, curveSegments: 48 }), metal(0x2b2930, .6)); shell.position.z = -.6; w.root.add(shell);
+  const shell = new T.Mesh(new T.ExtrudeGeometry(body, { depth: .5, bevelSize: .05, bevelThickness: .05, bevelSegments: 4, curveSegments: 48 }), metal(pick(0x2b2930, 0x8d8379), .6)); shell.position.z = -.6; w.root.add(shell);
   const tube = (r, from, to, m) => { const t = new T.Mesh(new T.CylinderGeometry(r, r, to - from, 72, 1, true), m); t.rotation.x = Math.PI / 2; t.position.z = (from + to) / 2; w.root.add(t); };
   const torus = (r, t, z, m) => { const o = new T.Mesh(new T.TorusGeometry(r, t, 14, 90), m); o.position.z = z; w.root.add(o); };
-  const dark = metal(0x201e24, .45), steel = metal(0x8b8078, .28), copper = metal(0xd98a5c, .3);
+  const dark = metal(pick(0x201e24, 0x4b4643), .45), steel = metal(0x8b8078, .28), copper = metal(0xd98a5c, .3);
   tube(1.2, -.1, .75, dark); torus(1.2, .05, .75, steel); torus(1.2, .035, .12, copper); tube(1.08, -.1, .75, dark); torus(1.02, .05, .6, dark); tube(.86, -.2, .5, dark); torus(.86, .035, .45, steel); torus(.72, .03, .2, dark);
   const teeth = new T.InstancedMesh(new T.BoxGeometry(.035, .05, .34), dark, 90), mx = new T.Matrix4();
   for (let i = 0; i < 90; i++) teeth.setMatrixAt(i, mx.makeRotationZ(i / 90 * TAU).setPosition(-Math.sin(i / 90 * TAU) * 1.215, Math.cos(i / 90 * TAU) * 1.215, .43)); w.root.add(teeth);
@@ -664,8 +688,8 @@ function frame(now) {
   tilt = tilt.map((t, i) => t + (mouse[i] - t) * .05);
 
   const u = shown, i0 = Math.min(LAST - 1, Math.floor(u)), f = u - i0, away = travels(i0);
-  const rail = i0 === 2, low = rail ? 1.36 : HIGH, trip = away ? smooth(.3, .4, f) * (1 - (i0 === 6 ? smooth(.63, .69, f) : smooth(.66, .74, f))) : 0;
-  const t = away ? 2 + (low - 2) * smooth(0, rail ? .32 : .4, f) + (CITY - low) * smooth(i0 === 6 ? .5 : .64, .92, f) : DEPTH[i0] + (DEPTH[i0 + 1] - DEPTH[i0]) * f;
+  const rail = i0 === 2, low = rail ? 1.36 : HIGH, trip = away ? smooth(.3, .4, f) * (1 - (rail ? smooth(.66, .74, f) : smooth(.63, .69, f))) : 0;
+  const t = away ? 2 + (low - 2) * smooth(0, rail ? .32 : .4, f) + (CITY - low) * smooth(rail ? .64 : .5, .92, f) : DEPTH[i0] + (DEPTH[i0 + 1] - DEPTH[i0]) * f;
   const stop = u < 2.5 ? 0 : u < 4.5 ? 1 : u < 6.5 ? 2 : 3, move = u < 1 ? smooth(0, .45, f) : away ? smooth(.34, .7, f) : 0;
   const from = away ? i0 / 2 : stop + 1; // stops[0] is the opening view, 1 to 4 the cities
   if (u < 1) globe.quaternion.slerpQuaternions(earth.stops[0], earth.stops[1], move);
@@ -673,23 +697,11 @@ function frame(now) {
   gate.value = smooth(.1, .5, u); reach.value = u < 1 ? 0 : from - 1 + move;
 
   near.value = rail ? trip : 0; const close = near.value > .01;
-  earth.wide.forEach(m => m.visible = !close); valley.visible = train.visible = close; plane.visible = away && !rail && trip > .01;
+  earth.wide.forEach(m => m.visible = !close); valley.visible = train.visible = close;
+  sky.parked[4].visible = u >= 5; sky.parked[6].visible = u >= 7;
   cities.forEach(c => { c.v.setLength(RAD * (close ? 1.0008 : 1.006)); c.pin.position.copy(c.v); }); // markers sit on the ground up close
   if (close) earth.cars.forEach((c, k) => earth.ride(earth.track, clamp(.24 + move * .74 - k * .0098 / earth.track.getLength(), .001, .999), c, true));
-  if (i0 === 6 && f > .645) plane.visible = false; // the landing plane takes over at the same size and place
-  if (plane.visible) { const k = clamp(move, .001, .999); earth.ride(earth.routes[from - 1], k, plane, false); plane.scale.setScalar(1.3 * (i0 === 6 && f > .5 ? 1 : trip)); }
-
   earth.done.value = clamp(.24 + move * .74, 0, 1);
-  const land = i0 === 6 ? clamp((f - .645) / .355) : u >= 7 ? 1 : 0; lander.visible = land > 0;
-  if (land) { // dive, bank, flare, roll out
-    const k = clamp(1 - Math.pow(1 - land, 1.25), .001, .999); v.copy(glide.getTangentAt(k)); const up = new T.Vector3(0, 1, 0), y = up.clone().cross(v).normalize();
-    lander.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v, y, v.clone().cross(y))); lander.rotateX(Math.sin(clamp(k / .55) * Math.PI) * .75);
-    lander.position.copy(glide.getPointAt(k)); 
-    // sized on screen, so it fills the view as it swoops and shrinks away towards the runway
-    const s1 = Math.pow(K, t - 1), tall = 2 * Math.tan(camera.fov * Math.PI / 360) * EYE;
-    lander.scale.setScalar((.3 + .7 * smooth(0, .3, land)) * tall * (.055 + .3 * Math.sin(Math.PI * (.35 + .65 * clamp(k / .92)))) / (.19 * s1));
-  }
-
   if (u > 5.2 && u < 6.5) { // 7s of full load, then the changes that arrived meanwhile
     const m = still ? 9 : time.value % dms.turn, pct = clamp(m / 7), load = 1 - smooth(7, 7.6, m);
     dms.fill.value = -1.15 + 2.3 * pct; dms.full.value = load; dms.live.value = worlds[3].alpha.value * (.35 + .65 * (1 - load)); dms.spin.forEach((g, i) => g.rotation.x = (i ? -1 : 1) * time.value * .6);
@@ -702,7 +714,7 @@ function frame(now) {
     const w = worlds[i], [level, at] = PLACE[i], s = Math.pow(K, t - (i === 0 && t > 2.5 ? 4 : level));
     let a = at === undefined || at === stop ? smooth(.1, .4, s) * (1 - smooth(5, 13, s)) : 0;
     if (level === 1 && u < 1) a *= smooth(.42, .6, f);
-    if (level === 1 && away) a *= f < .5 ? 1 - smooth(.28, .37, f) : i0 === 6 ? smooth(.6, .68, f) : smooth(.68, .77, f);
+    if (level === 1 && away) a *= f < .5 ? 1 - smooth(.28, .37, f) : rail ? smooth(.68, .77, f) : smooth(.6, .68, f);
     if (level === 2 && away) a *= 1 - smooth(.2, .32, f);
     if (i === 0 && rail) a = trip;
     if (a <= .002) return;
@@ -720,6 +732,25 @@ function frame(now) {
     renderer.clearDepth(); renderer.render(w.scene, camera);
   });
 
+  // the plane: follows the line from above, then peels off it and lands. Drawn last, so nothing cuts through it
+  if (away && !rail && f > .3) {
+    const over = smooth(.62, .74, f), town = worlds[i0 === 4 ? 8 : 1].root, zoom = Math.pow(K, t);
+    if (over < 1) {
+      earth.ride(earth.routes[from - 1], clamp(move, .001, .999), rig, false); rig.translateZ(.045); rig.scale.setScalar(1); rig.updateMatrix();
+      globe.updateWorldMatrix(true, false); rig.matrix.premultiply(globe.matrixWorld).decompose(airA.p, airA.q, airA.s); airA.s.setScalar(1.3 * zoom * smooth(.3, .4, f));
+      plane.position.copy(airA.p); plane.quaternion.copy(airA.q); plane.scale.copy(airA.s);
+    }
+    if (over > 0) {
+      const k = clamp(1 - Math.pow(1 - clamp((f - .62) / .38), 1.12), .001, .999), tall = 2 * Math.tan(camera.fov * Math.PI / 360) * EYE;
+      glideTo(glides[i0], k, rig); rig.scale.setScalar(1); rig.updateMatrix(); town.updateWorldMatrix(true, false); rig.matrix.premultiply(town.matrixWorld).decompose(airB.p, airB.q, airB.s);
+      // generous on screen while it turns, true to the city's scale by touchdown
+      const big = tall * .24 / .25, true1 = 1.05 * town.scale.x, size = big * Math.pow(true1 / big, smooth(.42, 1, k));
+      if (over < 1) { plane.position.lerp(airB.p, over); plane.quaternion.slerp(airB.q, over); plane.scale.setScalar(airA.s.x * Math.pow(size / airA.s.x, over)); }
+      else { plane.position.copy(airB.p); plane.quaternion.copy(airB.q); plane.scale.setScalar(size); }
+    }
+    renderer.clearDepth(); renderer.render(sky.scene, camera);
+  }
+
   // route labels, only while the planet is in view
   const show = away ? trip : t > 2.5 ? 1 - smooth(.08, .3, 4 - t) : 1 - smooth(.2, .45, t); globe.updateWorldMatrix(true, false);
   cities.forEach((c, k) => {
@@ -733,7 +764,7 @@ function frame(now) {
   [...nav.children].forEach((b, i) => i === here ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+requestAnimationFrame(now => { frame(now); window.sceneReady = true; renderer.domElement.classList.add('ready'); });
 </script>
 </body>
 </html>
