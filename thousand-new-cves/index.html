@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thousands of new CVEs this month. Where do you start? | Abdelrahman Aly</title>
-  <meta name="description" content="More than 17,000 new CVEs in a month, across many vendors. One way to order the work is with Shostack's four questions, plus a small test." >
+  <title>How to prioritize CVE patching: where to start | Abdelrahman Aly</title>
+  <meta name="description" content="Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.">
   <meta name="author" content="Abdelrahman Aly">
   <link rel="canonical" href="https://abdoaly.com/thousand-new-cves/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -14,11 +14,67 @@
   <link rel="stylesheet" href="../assets/css/main.css">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="og:title" content="Thousands of new CVEs this month. Where do you start? | Abdelrahman Aly">
-  <meta property="og:description" content="More than 17,000 new CVEs in a month, across many vendors. One way to order the work is with Shostack's four questions, plus a small test." >
+  <meta property="article:author" content="https://abdoaly.com/">
+  <meta property="og:title" content="Thousands of new CVEs this month. Where do you start?">
+  <meta property="og:description" content="Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.">
   <meta property="og:url" content="https://abdoaly.com/thousand-new-cves/">
-  <meta property="og:image" content="https://abdoaly.com/assets/img/og-image.png">
+  <meta property="og:image" content="https://abdoaly.com/assets/img/cve-article-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Thousands of new CVEs this month. Where do you start?">
   <meta property="og:site_name" content="Abdelrahman Aly">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Abdelrahman Aly - Writing" href="https://abdoaly.com/feed.xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "headline": "Thousands of new CVEs this month. Where do you start?",
+        "alternativeHeadline": "How to prioritize CVE patching",
+        "description": "Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.",
+        "image": "https://abdoaly.com/assets/img/cve-article-og.png",
+        "datePublished": "2026-12-24",
+        "dateModified": "2026-12-24",
+        "inLanguage": "en",
+        "author": {
+          "@type": "Person",
+          "@id": "https://abdoaly.com/#person",
+          "name": "Abdelrahman Aly",
+          "url": "https://abdoaly.com/"
+        },
+        "mainEntityOfPage": "https://abdoaly.com/thousand-new-cves/",
+        "articleSection": "Security",
+        "keywords": [
+          "CVE prioritization",
+          "vulnerability management",
+          "patching",
+          "CISA KEV",
+          "EPSS",
+          "threat modeling"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Writing",
+            "item": "https://abdoaly.com/blog/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Thousands of new CVEs this month. Where do you start?",
+            "item": "https://abdoaly.com/thousand-new-cves/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     .story-wrap{max-width:760px;margin:0 auto;padding:104px 28px 100px}
     .story-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:72px}
@@ -45,7 +101,8 @@
     .quiz-q p{margin:0 0 12px}
     .quiz-q button{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 13px;border:1px solid var(--hair);border-radius:9px;background:transparent;color:var(--fg);font:inherit;cursor:pointer}
     .quiz-q button:hover{border-color:var(--accent)}
-    .lesson{display:none;margin-top:12px;padding:13px 15px;border-left:2px solid var(--accent);color:var(--muted);line-height:1.65}
+    .live .quiz-q:not(.answered) .lesson{display:none}
+    .lesson{margin-top:12px;padding:13px 15px;border-left:2px solid var(--accent);color:var(--muted);line-height:1.65}
     .lesson.correct{border-left-color:#16803c}
     .quiz-q button.correct-answer{border-color:#16803c!important}
     #score{color:var(--muted-2);font:.8rem var(--font-mono);margin-top:18px}
@@ -79,7 +136,8 @@
       <p>More than 17,000 CVEs were <a href="https://www.immunitysec.com/vulnerabilities/cve/statistics/" target="_blank" rel="noopener">published this month</a>, as of 24 December. They come from many vendors. Some are in operating systems, some are in libraries, and some are in build tools and other software that teams depend on.</p>
       <p>No team patches all of them at once. A patch can need testing. A library update can break the build. Some systems need a maintenance window before a restart. A scanner can also report a version that is present but not reachable in the way the CVE describes.</p>
       <p>So the real work is ordering. Which flaws need work now, which can wait for the normal release cycle, and which need a temporary control while you wait for a fix?</p>
-      <p>One way to sort this out is with Shostack's four questions:</p>
+      <p>The short version: start with flaws that attackers can reach and are already using, then look at what they would get. Check the severity score after that.</p>
+      <p>One way to sort this out is with <a href="https://github.com/adamshostack/4QuestionFrame" target="_blank" rel="noopener">Shostack's Four Question Framework</a>:</p>
       <div class="questions">
         <div class="qcard"><div class="num">01</div><b>What are we working on?</b><span>The current list of what you run.</span></div>
         <div class="qcard"><div class="num">02</div><b>What can go wrong?</b><span>What an attacker can reach.</span></div>
@@ -102,6 +160,9 @@
       <p>Order the work with three checks:</p>
       <ul><li>Can an attacker reach the flaw?</li><li>Are attackers using it now?</li><li>If they use it, what can they get? Customer data? Passwords or keys? Access to another system?</li></ul>
       <p>Check the severity score after that.</p>
+      <h3>Where to look it up</h3>
+      <ul><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a> lists CVEs that are known to be exploited. If yours is there, move it up.</li><li><a href="https://www.first.org/epss/" target="_blank" rel="noopener">EPSS</a> estimates how likely a CVE is to be exploited in the next 30 days. It is updated every day.</li><li>CVSS describes how severe a flaw is. It does not tell you whether your system is exposed.</li></ul>
+      <p>None of the three knows your network. You still have to check whether an attacker can reach the flaw, and what they would get.</p>
       <h3>Deadlines</h3>
       <p>Example: a severe flaw in an internal tool. The tool has no internet access. No exploit is known. That flaw can usually wait for the next maintenance window. First check what the tool can access, because an attacker who is already inside the network may still reach it.</p>
       <p>Example: a medium flaw in a public login service. Exploit code is public. Attackers are using it. That flaw needs work first.</p>
@@ -118,57 +179,111 @@
       <p>Then check the process. If finding affected services took too long, improve the list. If a temporary control is still in place, review it. If the same permission bug exists in another endpoint, fix that pattern too.</p>
       <h2>A small test</h2>
       <p>These are example decisions. Pick an answer, then read the lesson.</p>
-      <div id="quiz"></div><p id="score"></p>
+      <div id="quiz">
+        <div class="quiz-q" data-correct="1">
+          <p>1. A critical CVE is published for a library you use. You do not know which deployed services include it. What first?</p>
+          <button type="button">Patch the highest score</button>
+          <button type="button">Find affected services</button>
+          <button type="button">Wait for the next release</button>
+          <div class="lesson" role="status">Find affected services first. You need scope before you can plan the work.</div>
+        </div>
+        <div class="quiz-q" data-correct="0">
+          <p>2. Your list of systems does not include the build machine. It has deployment credentials. Should it be on the list?</p>
+          <button type="button">Yes</button>
+          <button type="button">No, it only builds code</button>
+          <button type="button">Only on release days</button>
+          <div class="lesson" role="status">Yes. Build access can affect what reaches production.</div>
+        </div>
+        <div class="quiz-q" data-correct="0">
+          <p>3. A logged-in user changes a record ID and reads another customer record. What type of bug is this?</p>
+          <button type="button">Permission bug</button>
+          <button type="button">Encryption bug</button>
+          <button type="button">Performance bug</button>
+          <div class="lesson" role="status">Permission bug. The owner check was missing or incomplete.</div>
+        </div>
+        <div class="quiz-q" data-correct="2">
+          <p>4. A service account can read every customer record. A flaw is found in that service. What matters most?</p>
+          <button type="button">Severity score</button>
+          <button type="button">Patch date</button>
+          <button type="button">What the account can reach</button>
+          <div class="lesson" role="status">Reach. Broad credentials increase the effect of a flaw.</div>
+        </div>
+        <div class="quiz-q" data-correct="1">
+          <p>5. A severe flaw is in an internal tool with no internet access. A medium flaw is in a public login service, exploit code is public, and attackers are using it. Which do you work on first?</p>
+          <button type="button">Internal tool</button>
+          <button type="button">Login service</button>
+          <button type="button">Alphabetical order</button>
+          <div class="lesson" role="status">Login service, in most cases. Reachability and known exploitation change the order.</div>
+        </div>
+        <div class="quiz-q" data-correct="1">
+          <p>6. The vendor has no fix yet for the login flaw. What do you do now?</p>
+          <button type="button">Wait</button>
+          <button type="button">Restrict access or disable the feature, with an owner and review date</button>
+          <button type="button">Raise the severity score</button>
+          <div class="lesson" role="status">Use a temporary control, and review it on a set date.</div>
+        </div>
+        <div class="quiz-q" data-correct="1">
+          <p>7. During an incident, someone is about to delete an old key store. What helps?</p>
+          <button type="button">Skip approval to save time</button>
+          <button type="button">Approval showing account, resource, and scope</button>
+          <button type="button">A longer severity score</button>
+          <div class="lesson" role="status">Approval with clear scope. It helps catch mistakes under time pressure.</div>
+        </div>
+        <div class="quiz-q" data-correct="2">
+          <p>8. A fix is deployed, but one copy of the service still runs the old version. Is the work done?</p>
+          <button type="button">Yes</button>
+          <button type="button">Close the other tickets</button>
+          <button type="button">Check every copy and the template</button>
+          <div class="lesson" role="status">Check every copy. One old copy can keep the flaw reachable.</div>
+        </div>
+        <div class="quiz-q" data-correct="0">
+          <p>9. What else should you check after the fix?</p>
+          <button type="button">Logs from before the fix</button>
+          <button type="button">A new logo</button>
+          <button type="button">Nothing</button>
+          <div class="lesson" role="status">Logs from before the fix, plus other places with the same pattern.</div>
+        </div>
+        <div class="quiz-q" data-correct="0">
+          <p>10. Finding affected services took two days because the system list was out of date. What do you fix next?</p>
+          <button type="button">The system list</button>
+          <button type="button">A bigger queue</button>
+          <button type="button">A higher score</button>
+          <div class="lesson" role="status">The system list. It affects the next CVE as well.</div>
+        </div>
+      </div><p id="score" role="status"></p>
       <p>Four Question Frame for Threat Modeling, by <a href="https://github.com/adamshostack/4QuestionFrame" target="_blank" rel="noopener">Adam Shostack</a>: what are we working on, what can go wrong, what are we going to do about it, did we do a good job?</p>
       <div class="story-appreciation">
         <p>Enjoyed the story?</p>
         <script src="https://appreciate-button.com/widget.js" data-key="pk_a0682e73e47b21a5e98de5c90812bdb3" data-item="https://abdoaly.com/thousand-new-cves/" data-label="Love this story" data-count="bottom" async></script>
       </div>
     </article>
-    <footer class="story-footer"><a href="../#writing">← Back to recent writing</a></footer>
+    <footer class="story-footer"><a href="../#writing">← Back to recent writing</a> · <a href="../building-pixloop/">Next: building PixLoop for a Sony ZV-1</a></footer>
   </main>
   <script src="../assets/js/theme.js"></script>
   <script>
-  var Q=[
-   {q:'A critical CVE is published for a library you use. You do not know which deployed services include it. What first?',a:['Patch the highest score','Find affected services','Wait for the next release'],c:1,l:'Find affected services first. You need scope before you can plan the work.'},
-   {q:'Your list of systems does not include the build machine. It has deployment credentials. Should it be on the list?',a:['Yes','No, it only builds code','Only on release days'],c:0,l:'Yes. Build access can affect what reaches production.'},
-   {q:'A logged-in user changes a record ID and reads another customer record. What type of bug is this?',a:['Permission bug','Encryption bug','Performance bug'],c:0,l:'Permission bug. The owner check was missing or incomplete.'},
-   {q:'A service account can read every customer record. A flaw is found in that service. What matters most?',a:['Severity score','Patch date','What the account can reach'],c:2,l:'Reach. Broad credentials increase the effect of a flaw.'},
-   {q:'A severe flaw is in an internal tool with no internet access. A medium flaw is in a public login service, exploit code is public, and attackers are using it. Which do you work on first?',a:['Internal tool','Login service','Alphabetical order'],c:1,l:'Login service, in most cases. Reachability and known exploitation change the order.'},
-   {q:'The vendor has no fix yet for the login flaw. What do you do now?',a:['Wait','Restrict access or disable the feature, with an owner and review date','Raise the severity score'],c:1,l:'Use a temporary control, and review it on a set date.'},
-   {q:'During an incident, someone is about to delete an old key store. What helps?',a:['Skip approval to save time','Approval showing account, resource, and scope','A longer severity score'],c:1,l:'Approval with clear scope. It helps catch mistakes under time pressure.'},
-   {q:'A fix is deployed, but one copy of the service still runs the old version. Is the work done?',a:['Yes','Close the other tickets','Check every copy and the template'],c:2,l:'Check every copy. One old copy can keep the flaw reachable.'},
-   {q:'What else should you check after the fix?',a:['Logs from before the fix','A new logo','Nothing'],c:0,l:'Logs from before the fix, plus other places with the same pattern.'},
-   {q:'Finding affected services took two days because the system list was out of date. What do you fix next?',a:['The system list','A bigger queue','A higher score'],c:0,l:'The system list. It affects the next CVE as well.'}
-  ];
-  var answers=new Array(Q.length).fill(null);
-  var quiz=document.getElementById('quiz');
-  Q.forEach(function(item,i){
-    var box=document.createElement('div');box.className='quiz-q';
-    var p=document.createElement('p');p.textContent=(i+1)+'. '+item.q;box.appendChild(p);
-    item.a.forEach(function(choice,j){
-      var b=document.createElement('button');b.type='button';b.textContent=choice;
-      b.addEventListener('click',function(){answers[i]=j;render();});
-      b.dataset.i=i;b.dataset.j=j;box.appendChild(b);
+  // The questions are in the HTML. This hides each lesson until its question is answered.
+  (function(){
+    var quiz=document.getElementById('quiz'),score=document.getElementById('score');
+    var boxes=[].slice.call(quiz.querySelectorAll('.quiz-q')),right=boxes.map(function(){return null;});
+    quiz.classList.add('live');
+    function show(){
+      var done=right.filter(function(x){return x!==null;}).length;
+      score.textContent=done===boxes.length?('Score: '+right.filter(Boolean).length+'/'+done):(done+'/'+boxes.length+' answered');
+    }
+    boxes.forEach(function(box,i){
+      var lesson=box.querySelector('.lesson'),text=lesson.textContent,buttons=[].slice.call(box.querySelectorAll('button'));
+      buttons.forEach(function(b,j){
+        b.addEventListener('click',function(){
+          right[i]=j===+box.dataset.correct;
+          buttons.forEach(function(o){o.style.borderColor='';o.classList.remove('correct-answer');});
+          b.style.borderColor=right[i]?'#16803c':'#c0392b';b.classList.toggle('correct-answer',right[i]);lesson.classList.toggle('correct',right[i]);
+          lesson.textContent=(right[i]?'Correct. ':'Not quite. ')+text;
+          box.classList.add('answered');show();
+        });
+      });
     });
-    var lesson=document.createElement('div');lesson.className='lesson';lesson.id='lesson'+i;box.appendChild(lesson);
-    quiz.appendChild(box);
-  });
-  function render(){
-    Q.forEach(function(item,i){
-      var lesson=document.getElementById('lesson'+i);
-      if(answers[i]!==null){var correct=answers[i]===item.c;lesson.style.display='block';lesson.classList.toggle('correct',correct);lesson.textContent=(correct?'Correct. ':'Not quite. ')+item.l;}
-    });
-    document.querySelectorAll('.quiz-q button').forEach(function(b){
-      var i=+b.dataset.i,j=+b.dataset.j;
-      b.classList.toggle('correct-answer',answers[i]===j&&j===Q[i].c);
-      b.style.borderColor=answers[i]===j?(j===Q[i].c?'#16803c':'#c0392b'):'';
-    });
-    var done=answers.filter(function(x){return x!==null;}).length;
-    var score=answers.filter(function(x,i){return x===Q[i].c;}).length;
-    document.getElementById('score').textContent=done===Q.length?('Score: '+score+'/'+Q.length):(done+'/'+Q.length+' answered');
-  }
-  render();
+    show();
+  })();
   </script>
 </body>
 </html>
