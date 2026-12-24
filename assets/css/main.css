@@ -513,8 +513,73 @@ body {
   outline-offset: 4px;
 }
 
+/* Game card: interactive pieces are not writing, so they do not dress as articles. */
+.game-card {
+  display: block;
+  margin-top: 18px;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--hair));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+.game-card:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  transform: translateY(-2px);
+}
+.game-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.game-card-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-2);
+  font: 0.72rem/1.5 var(--font-mono);
+}
+.game-card-meta {
+  display: block;
+  margin-top: 10px;
+  color: var(--accent);
+  font: 0.72rem/1.5 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.game-card-title {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.45rem;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  line-height: 1.4;
+}
+.game-card-note {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.game-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 16px;
+  background: var(--accent);
+  color: var(--bg);
+  font: 0.78rem/1.5 var(--font-mono);
+}
+.game-card-cta span {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.game-card:hover .game-card-cta span { transform: translateX(3px); }
+
 @media (max-width: 600px) {
-  .writing-card { padding: 18px; }
+  .writing-card, .game-card { padding: 18px; }
 }
 
 /* Footer: Abdelrahman running in eu-west-1, with the migration route. */
