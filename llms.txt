@@ -28,10 +28,15 @@ Abdelrahman Aly is a Software Engineer with 7 years of experience specializing i
 
 - Blog: https://abdoaly.com/blog/
 - "The Phone Had the Photo. The Camera Had Its Doubts." (Oct 2026): https://abdoaly.com/building-pixloop/
+- "Thousands of new CVEs this month. Where do you start?" (Dec 2026): https://abdoaly.com/thousand-new-cves/
 
 ## Route
 
 - Asyut, Cairo, Gdańsk, Dublin — an interactive version of the journey: https://abdoaly.com/route/
+
+## Game
+
+- Stay up — a small browser game about keeping a growing website online: https://abdoaly.com/stay-up/
 
 ## Education
 
