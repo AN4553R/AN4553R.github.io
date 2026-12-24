@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stay up - Abdelrahman Aly</title>
+  <meta name="description" content="A small browser game about keeping a growing website online. Tune the software first, add machines later, and see how long you last.">
+  <meta name="author" content="Abdelrahman Aly">
+  <link rel="canonical" href="https://abdoaly.com/stay-up/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abdoaly.com/stay-up/">
+  <meta property="og:title" content="Stay up - Abdelrahman Aly">
+  <meta property="og:description" content="A small browser game about keeping a growing website online. Tune the software first, add machines later, and see how long you last.">
+  <meta property="og:image" content="https://abdoaly.com/stay-up/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A network of users, servers and databases, with the words: How long can you stay up?">
+  <meta property="og:site_name" content="Abdelrahman Aly">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Apply the stored/system theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored === 'dark' ||
+          ((!stored || stored === 'auto') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body { overflow: hidden; } main { position: fixed; inset: 67px 0 0; font-family: var(--font-sans); color: var(--fg); user-select: none; -webkit-user-select: none; }
+    #board { position: absolute; inset: 64px 0 72px; } #c { display: block; width: 100%; height: 100%; touch-action: none; }
+    .hud { position: absolute; inset: 0 0 auto; height: 64px; display: flex; align-items: center; gap: 34px; padding: 0 28px; } .hud > div { display: flex; align-items: baseline; gap: 8px; } .hud span { color: var(--muted); font-size: .9rem; } .hud b { font: 500 1.5rem/1 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .hud .life { flex: 1; max-width: 320px; align-items: center; gap: 10px; } .life i { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--fg) 13%, var(--bg)); overflow: hidden; } #bar { display: block; height: 100%; border-radius: 4px; background: var(--fg); transition: width .2s; } .life i.low #bar { background: var(--accent); }
+    .hud nav { margin-left: auto; display: flex; gap: 6px; } button { font: inherit; color: inherit; cursor: pointer; } .hud button { min-height: 40px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 6px; background: var(--bg); font-size: .88rem; } button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #nx { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #goal.won { color: var(--accent); font-weight: 600; } #fast[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); } .life.hit b { color: var(--accent); } .life.hit i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } #board::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; box-shadow: inset 0 0 90px color-mix(in srgb, var(--accent) 55%, transparent); } #board.danger::after { opacity: 1; }
+    #next { position: absolute; left: 0; right: 0; top: 63px; height: 2px; background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: .55; }
+    #foot { position: absolute; left: 0; right: 0; bottom: 12px; min-height: 48px; display: flex; flex-flow: row wrap; justify-content: center; align-items: center; gap: 10px; pointer-events: none; padding: 0 16px; } #say { margin: 0; padding: 9px 15px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: .98rem; text-align: center; opacity: 0; transition: opacity .25s; } #say.on { opacity: 1; }
+    #improve { pointer-events: auto; min-height: 48px; padding: 0 20px; border: 2px solid var(--accent); border-radius: 8px; background: var(--bg); color: var(--accent); font-weight: 600; } #improve.hot { background: var(--accent); color: var(--bg); animation: beat .7s infinite alternate; } @keyframes beat { to { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent); } } @media (prefers-reduced-motion: reduce) { #improve.hot { animation: none; } }
+    #pCount { margin: 0 0 8px !important; min-height: 1.4em; color: var(--accent) !important; font-weight: 600; font-size: 1rem !important; } #pCount:empty { display: none; }
+    #later { margin-top: 16px; min-height: 44px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 8px; background: none; } #cards em { margin-top: auto; padding-top: 6px; font-style: normal; font-size: .88rem; color: var(--muted); } #cards em b { display: block; font-weight: 500; font-variant-numeric: tabular-nums; } #cards em b:first-child { color: var(--fg); font-size: .98rem; } #cards em b.hot { color: var(--accent) !important; font-weight: 600; } #cards em b.warn { color: var(--accent); }
+    #stock { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } #stock button { pointer-events: auto; touch-action: none; min-height: 48px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; cursor: grab; } #stock .on { opacity: .5; }
+    .over { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--bg) 100%, transparent); overflow: auto; } [hidden] { display: none !important; } .box { width: min(820px, 100%); } .over h2 { margin: 0 0 8px; font: 500 clamp(1.8rem, 4.4vw, 2.7rem)/1.1 var(--font-sans); letter-spacing: -.03em; } .over p { margin: 0 0 22px; max-width: 58ch; color: var(--muted); font-size: 1.05rem; line-height: 1.5; }
+    #cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } #cards button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 164px; padding: 18px; border: 1.5px solid var(--hair); border-radius: 10px; background: var(--bg); text-align: left; transition: border-color .12s, transform .12s; } @media (hover: hover) { #cards button:hover { border-color: var(--accent); transform: translateY(-3px); } } #cards small { color: var(--accent); font: .78rem var(--font-mono); } #cards strong { font-size: 1.18rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; } #cards span { color: var(--muted); font-size: .95rem; line-height: 1.45; }
+    #pText { margin-bottom: 6px; } #pText { display: none; } #pNow { color: var(--fg); font-weight: 600; font-size: 1.15rem; margin-bottom: 4px; } #pNow.hot { color: var(--accent); } #pMix { margin-bottom: 20px; }
+    #help ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px; margin: 0 0 30px; padding: 0; } #help li { display: flex; gap: 16px; color: var(--muted); font-size: .98rem; line-height: 1.5; } #help canvas { flex: none; width: 52px; height: 52px; } #help strong { display: block; color: var(--fg); font-size: 1.08rem; font-weight: 600; } #go { min-height: 52px; padding: 0 30px; border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font-size: 1.05rem; font-weight: 600; }
+    #shot { display: block; width: min(560px, 100%); aspect-ratio: 1200 / 630; margin: 0 0 18px; border: 1px solid var(--hair); border-radius: 10px; } #end .box { padding: 12px 0; } #end p { margin-bottom: 16px; } #end dl { margin-bottom: 18px; } #tip { margin: 12px 0 0 !important; font-size: .92rem; } #end { place-items: safe center center; }
+    .share { align-items: center; } .share b { width: 100%; margin: 14px 0 2px; font-weight: 600; } .share a, .share button { display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 17px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: var(--fg); font: 500 1rem var(--font-sans); text-decoration: none; } .share a:hover, .share button:hover { border-color: var(--accent); } .share #again { min-height: 54px; padding: 0 28px; background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; font-size: 1.08rem; }
+    #manual { width: min(560px, 100%); min-height: 90px; margin-top: 10px; padding: 12px; box-sizing: border-box; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: var(--fg); font: .95rem/1.5 var(--font-sans); }
+    #pick { position: absolute; inset: auto 0 0; z-index: 5; max-height: 70%; overflow: auto; padding: 18px 28px 22px; background: var(--bg); border-top: 1px solid var(--hair); box-shadow: 0 -14px 40px rgb(0 0 0 / .1); outline: none; } #pick .box { width: min(1140px, 100%); margin: 0 auto; } #pick header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 14px; } #pick h2 { margin: 0; font: 600 1.35rem/1.2 var(--font-sans); letter-spacing: -.02em; } #pick header p { margin: 3px 0 0 !important; line-height: 1.4; } #pNow { font-size: 1rem !important; } #pMix { color: var(--muted); font-size: .92rem; } #pick #later { flex: none; margin: 0; }
+    #pick #cards button { min-height: 0; padding: 14px 16px; gap: 3px; } #cards u { text-decoration: none; color: var(--fg); font-size: .9rem; font-weight: 500; } #cards .sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); } #cards .sel::after { content: "Tap again to use it"; color: var(--accent); font-weight: 600; font-size: .9rem; }
+    /* Keep onboarding and live prompts readable on short screens and touch devices. */
+    .over { background: var(--bg); }
+    #help .box { max-height: calc(100dvh - 110px); overflow: auto; padding: 4px; }
+    #foot { z-index: 2; }
+    #say { max-width: min(680px, calc(100vw - 32px)); }
+    #improve { min-width: 150px; }
+    @media (max-width: 760px) {
+      #help .box { max-height: calc(100dvh - 130px); }
+      #pick { max-height: min(76%, 620px); }
+      #pick #cards button { min-height: 48px; }
+      #cards button > span { display: none; }
+      #cards .sel > span { display: block; }
+    }
+    @media (max-width: 760px) and (max-height: 620px) {
+      #help { place-items: start center; }
+      #help .box { max-height: calc(100dvh - 120px); }
+      #help ul { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    #pHint { display: none; }
+    @media (pointer: coarse) { #pHint { display: block; color: var(--muted); font-size: .88rem; margin: 2px 0 0 !important; } }
+    #daily, #restartBtn { min-height: 52px; padding: 0 22px; margin-left: 8px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 1rem; font-weight: 500; }
+    #daily:hover, #restartBtn:hover { border-color: var(--accent); }
+    @media (max-width: 760px) {
+      .site-nav > a { display: none; }
+      .site-nav { width: auto; order: 0; }
+      .site-header-inner { flex-wrap: nowrap; }
+      .theme-tip { display: none; }
+      main { top: 61px; }
+      #daily, #restartBtn { margin: 10px 8px 0 0; }
+    }
+    @media (max-height: 620px) {
+      #help ul { grid-template-columns: 1fr 1fr; gap: 10px 24px; margin-bottom: 14px; }
+      #help .box { max-height: calc(100dvh - 84px); }
+      #tips { display: none; }
+      #go, #daily, #restartBtn { position: sticky; bottom: 0; }
+    }
+    @media (max-width: 760px) { #pick { padding: 12px 14px 14px; max-height: 62%; } #pick header { gap: 10px; margin-bottom: 9px; } #pick h2 { font-size: 1.15rem; } #pMix { display: none; } #pick #later { min-height: 38px; padding: 0 10px; font-size: .85rem; } #pick #cards { gap: 7px; } #pick #cards button { padding: 9px 13px; gap: 1px; } #cards small { display: block; } #cards strong { font-size: 1.02rem; } #cards em { padding-top: 1px; } #cards em b:not(:first-child) { display: none; } #cards .sel em b { display: block !important; } #cards .sel > span { display: block !important; } #pick header { position: relative; display: block; } #pick #later { position: absolute; right: 0; top: 0; } #pCount, #pTitle { padding-right: 132px; } #pick header #pNow { margin-top: 18px !important; } #pNow { font-size: .92rem !important; } }
+    dl { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 24px; } dt { color: var(--muted); font-size: .88rem; } dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 500; font-variant-numeric: tabular-nums; } .share { display: flex; flex-wrap: wrap; gap: 8px; } .share input { flex: 1 1 300px; min-height: 48px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; font-size: .95rem; } .share button { min-height: 48px; padding: 0 18px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); } #again { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+    @media (max-width: 760px) { main { top: 97px; } .hud { height: 122px; flex-wrap: wrap; align-content: center; gap: 6px 16px; padding: 0 16px; } .hud b { font-size: 1.15rem; } .hud span { font-size: .8rem; } .hud #nx { margin-left: auto; font-size: .78rem; } .hud .life { order: 5; flex: 1 1 100%; max-width: none; } .hud nav { width: 100%; order: 6; margin: 0; } .hud nav button { flex: 1; min-height: 38px; padding: 0 9px; font-size: .8rem; } #board { top: 122px; bottom: 124px; } #foot { align-content: flex-end; } #next { top: 121px; } #cards { grid-template-columns: 1fr; } #cards button { min-height: 0; padding: 14px 16px; } #help ul { grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; } #help li { font-size: .92rem; line-height: 1.4; gap: 12px; } #help canvas { width: 42px; height: 42px; } .over p { margin-bottom: 16px; font-size: .98rem; } .hud nav button { padding: 0 7px; } .hud { gap: 6px 11px; } }
+    #swaprow { display: flex; align-items: center; gap: 14px; margin-top: 12px; color: var(--muted); font-size: .92rem; } #swap { min-height: 42px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 6px; background: var(--bg); color: var(--fg); font-weight: 500; flex: none; } #swap:disabled { opacity: .5; cursor: default; } @media (hover: hover) { #swap:not(:disabled):hover { border-color: var(--accent); } } #cards.new button { animation: deal .28s ease-out backwards; } #cards.new button:nth-child(2) { animation-delay: .06s; } #cards.new button:nth-child(3) { animation-delay: .12s; } @keyframes deal { from { opacity: 0; transform: translateY(10px); } } @media (prefers-reduced-motion: reduce) { #cards.new button { animation: none; } }
+    @media (max-width: 760px) { #pick { max-height: 76%; } #swaprow { margin-top: 9px; gap: 11px; font-size: .84rem; line-height: 1.3; } #swap { min-height: 44px; padding: 0 13px; } } @media (max-width: 760px) and (max-height: 720px) { #pick { max-height: calc(100% - 8px); padding-top: 9px; } #pick header #pNow { margin-top: 4px !important; } #pick #cards button { padding: 6px 12px; } #cards u { font-size: .84rem; } }
+    #swapped { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; } #swapped b { color: var(--muted); font-weight: 500; } #lost { display: contents; list-style: none; } #lost li { display: inline-flex; gap: 8px; align-items: baseline; padding: 5px 10px; border: 1px dashed var(--hair); border-radius: 6px; opacity: .72; } #lost s { color: var(--fg); text-decoration-thickness: 1.5px; } #lost span { font-size: .85rem; font-variant-numeric: tabular-nums; } #verdict { margin: 0 !important; color: var(--fg) !important; font-weight: 600; font-size: .95rem !important; } #verdict.bad { color: var(--accent) !important; } @media (max-width: 760px) { #swapped b, #lost { display: none; } }
+    #end .box { width: min(1120px, 100%); } #eIncident { margin: 10px 0 0; font: 500 12.5px/1.5 'Geist Mono', monospace; letter-spacing: .04em; color: var(--accent); text-transform: uppercase; } .cols { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 28px 56px; align-items: start; } .review h3 { margin: 0; font: 600 1.15rem/1.3 var(--font-sans); } #end .review p { margin: 2px 0 18px; font-size: 1rem; font-variant-numeric: tabular-nums; } #review svg { display: block; overflow: visible; } #review { touch-action: pan-y; }
+    #review text { font: 12.5px var(--font-sans); fill: var(--muted); font-variant-numeric: tabular-nums; } #review .rt { fill: var(--fg); font-size: 13.5px; } #review .rn { fill: var(--bg); font-weight: 600; } .rl { stroke: var(--fg); stroke-opacity: .16; } .rf { fill: var(--accent); fill-opacity: .13; } .rv { fill: none; stroke: var(--fg); stroke-opacity: .32; stroke-dasharray: 2 4; } .rx { stroke: var(--fg); } .ra { fill: var(--fg); fill-opacity: .1; } .rr, .rh { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; } .rh { stroke: var(--accent); stroke-width: 2.5; } .rg { fill: var(--muted); } .rb { fill: var(--accent); }
+    #rList { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; font-size: .98rem; } #rList li { display: flex; align-items: center; gap: 10px; } #rList b { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); color: var(--bg); font-size: .8rem; font-weight: 600; line-height: 20px; text-align: center; } #rList b.bad { background: var(--accent); } #rList span { min-width: 2.6em; color: var(--muted); font-variant-numeric: tabular-nums; }
+    @media (max-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="site-brand-wrap">
+        <a class="site-avatar" href="../" aria-label="Abdelrahman Aly — home">
+          <img src="../assets/img/avatar.webp" alt="" width="480" height="469">
+        </a>
+        <a class="site-brand" href="../">abdoaly.com</a>
+      </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="https://www.linkedin.com/in/an4553r/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/AN4553R" target="_blank" rel="noopener">GitHub</a>
+        <a href="../blog/">Writing</a>
+        <a href="../route/">Route</a>
+        <a href="../#work">Work ↓</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+          <span class="theme-tip" id="themeTip"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Stay up: keep a growing website alive</h1>
+    <div class="hud"><div><b id="time">0:00</b><span id="goal">up</span></div><div><b id="served">0</b><span>served</span></div><div class="life"><span>Health</span><i role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><em id="bar"></em></i><b id="left">100</b></div><span id="nx"></span><nav><button id="tidy" type="button" hidden>Tidy</button><button id="how" type="button">Help</button><button id="mute" type="button" aria-pressed="true">Sound: on</button><button id="fast" type="button" aria-pressed="false">Speed 1×</button><button id="pause" type="button">Pause</button></nav></div><div id="next"></div>
+    <div id="board"><canvas id="c" role="img" aria-label="Game board. Drag the plus on a machine onto another machine to connect them. Keyboard: press a number to select a machine, then another number to connect. I opens improvements, P pauses, F changes speed."></canvas></div>
+    <div id="foot"><p id="say" role="status" aria-live="polite" aria-atomic="true"></p><button id="improve" type="button" hidden></button></div>
+    <section class="over" id="help" role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box"><h2 id="hTitle">Stay up</h2><p id="hText">Keep the site online.</p>
+      <ul><li><canvas data-i="wire"></canvas><div><strong>1. Connect users → server</strong>Drag the + on Users onto the Server, or tap one, then the other. Then connect the server to the database the same way.</div></li>
+      <li><canvas data-i="req"></canvas><div><strong>Watch the requests</strong>Circles read data. Squares write data.</div></li>
+      <li><canvas data-i="ring"></canvas><div><strong>Watch the rings</strong>The ring fills as a machine gets busy. Full means it is at its limit, and requests start getting lost.</div></li>
+      <li><canvas data-i="tune"></canvas><div><strong>Level up</strong>You earn an improvement every 20 seconds and choose one of three. If none fit, swap them once. Use them within 50 seconds or they expire, and you can bank at most two.</div></li></ul>
+      <p id="tips">Drag the + to connect, or tap one machine then another. Drag the machine itself to move it. Click or tap a cable to remove it. Keys: I improvements, P pause, F speed, 1–9 select a machine.</p>
+      <button id="go" type="button">Start</button><button id="daily" type="button"></button><button id="restartBtn" type="button" hidden>Restart run</button></div></section>
+    <section id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle" tabindex="-1"><div class="box"><header><div><p id="pCount" role="status"></p><h2 id="pTitle"></h2><p id="pText"></p><p id="pNow"></p><p id="pMix"></p><p id="pHint">Tap a card to preview it. Tap again to use it.</p></div><button id="later" type="button">Save it for later</button></header><div id="cards"></div><div id="swaprow"><button id="swap" type="button">Show three others</button><span id="swapNote"></span><div id="swapped" hidden><b>You swapped away</b><ul id="lost"></ul><p id="verdict" aria-live="polite"></p></div></div></div></section>
+    <section class="over" id="end" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle"><div class="box"><h2 id="eTitle"></h2><p id="eIncident"></p><p id="eWhy"></p><div class="cols"><div><img id="shot" alt="Your result as a picture: how long you stayed up, and the network you built"><dl><div><dt>Requests served</dt><dd id="eServed"></dd></div><div><dt>Software fixes</dt><dd id="eTuned"></dd></div><div><dt>Machines</dt><dd id="eMach"></dd></div><div><dt>Best</dt><dd id="eBest"></dd></div></dl><input id="share" type="hidden"><div class="share"><button id="again" type="button">Play again</button><b>Share your score</b>
+        <button id="sharebtn" type="button" hidden><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v8h14v-8"/></svg><span>Share</span></button>
+        <a id="toX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16M20 4L4 20"/></svg><span>X</span></a>
+        <a id="toIn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 10v9M5 5.5v.01M10.5 19v-9m0 4a3.8 3.8 0 0 1 7.6 0v5"/></svg><span>LinkedIn</span></a>
+        <button id="copy" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.400l1-1"/></svg><span>Copy post</span></button>
+        <button id="save" type="button"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M5 20h14"/></svg><span>Save picture</span></button></div><textarea id="manual" readonly hidden aria-label="Your result, ready to copy"></textarea></div><section class="review" aria-labelledby="rTitle"><h3 id="rTitle">Postmortem</h3><p id="rSay"></p><div id="review"></div><ol id="rList"></ol></section></div></div></section>
+  </main>
+  <script src="../assets/js/theme.js"></script>
+  <script>
+const $ = id => document.getElementById(id), cv = $('c'); let g = cv.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+let W = 1000, H = 600, R = 27, col = {}, rnd = Math.random;
+
+/* ---------- the rules ---------- */
+const KIND = {
+  users: { name: 'Users', cap: 18 }, server: { name: 'Server', cap: 20, rate: 6.4 }, db: { name: 'Database', cap: 20, rate: 5 },
+  cache: { name: 'Cache', cap: 24, rate: 28 }, queue: { name: 'Queue', cap: 100, rate: 34 }, replica: { name: 'Read replica', cap: 20, rate: 9 }, lb: { name: 'Load balancer', cap: 99, rate: 99 },
+};
+const CARDS = {
+  index: { t: 'Add a database index', d: 'Find rows without reading the whole table. Reads take half the time.', soft: 1 }, pool: { t: 'Reuse database connections', d: 'Stop opening a new one for every request. Servers work 40% faster.', soft: 1 }, nplus: { t: 'Load lists in one query', d: 'Fixes the N+1 problem: one query for the whole list, not one more for every item. Reads cost 40% less.', soft: 1 },
+  memory: { t: 'Keep popular pages in memory', d: 'Servers answer a third of reads without asking the database.', soft: 1 }, batch: { t: 'Save changes in batches', d: 'Write many changes in one go. Writes take half the time.', soft: 1 }, buffer: { t: 'Allow a longer line', d: 'Fourteen more requests can wait at each machine before any are lost. Health recovers 10.', soft: 1 }, limit: { t: 'Limit traffic spikes', d: 'Cap how fast one group can send requests. Going viral brings 60% more traffic, not three times.', soft: 1 }, async: { t: 'Let servers multitask', d: 'They handle other requests while the database answers: 30% faster, and twelve more requests can wait at each server.', soft: 1 },
+  server: { t: 'Add a server', d: 'Shares the work. A group of users can be connected to more than one server.' }, db: { t: 'Add a database', d: 'Shares both reads and writes.' }, cache: { t: 'Add a cache', d: 'Remembers recent answers, so most reads never reach the database.' }, queue: { t: 'Add a queue', d: 'Holds writes during a rush and feeds them to the database steadily, so writes stop blocking reads.' }, replica: { t: 'Add a read replica', d: 'A live copy of the database that only answers reads.' }, big: { t: 'Upgrade to a bigger machine', d: '60% more power for your busiest machine. No cables needed.' },
+};
+Object.assign(CARDS, {
+  lb: { t: 'Add a load balancer', d: 'Shares every group of users between all your servers, and connects new ones for you.', out: 1 }, cdn: { t: 'Use a CDN', d: 'Answers a third of reads close to the users, before they reach a server.', out: 1, tune: 1 },
+  heal: { t: 'Restart crashes automatically', d: 'A crashed machine is back in two seconds, without you.', out: 1, tune: 1 }, shard: { t: 'Split the database', d: 'Each database holds part of the data, so there is less to search. Databases work 80% faster.', out: 1, tune: 1 } });
+const LEVEL3 = 150, level = () => G.round < SOFT_ROUNDS ? 1 : G.t < LEVEL3 ? 2 : 3;
+const BIG = 1.6;   // a bigger machine: strong, but not a doubling
+const SOFT = Object.keys(CARDS).filter(k => CARDS[k].soft), SOFT_ROUNDS = 3, EVERY = 20, FIRST = 18, BUDGET = 100, PICK_TTL = 50, PICK_MAX = 2;
+const PERSONAS = [
+  { name: 'First visitors', arrive: 'Your first visitors arrived.', viral: 'Your first visitors are about to share your site everywhere.' },
+  { name: 'A recruiter', arrive: 'A recruiter opened your CV page.', viral: 'The recruiter is about to share your CV with the whole team.' },
+  { name: 'Hacker News', arrive: 'Hacker News found your site.', viral: 'Hacker News is about to put you on the front page.' },
+  { name: 'X', arrive: 'Someone posted your site on X.', viral: 'Your post is about to take off on X.' },
+  { name: 'Product Hunt', arrive: 'Product Hunt listed your site.', viral: 'Product Hunt is about to put you on the homepage.' },
+  { name: 'A newsletter', arrive: 'A newsletter linked to your site.', viral: 'The newsletter is about to land in 40,000 inboxes.' },
+  { name: 'Reddit', arrive: 'Reddit found your site.', viral: 'Your Reddit post is about to hit the front page.' },
+  { name: 'Your old team', arrive: 'Your old team is checking in.', viral: 'Your old team is about to share it in their group chat.' },
+  { name: 'A podcast', arrive: 'A podcast mentioned your site.', viral: 'The podcast episode is about to drop.' },
+  { name: 'A Discord server', arrive: 'Someone dropped your link in a Discord server.', viral: 'The Discord server is about to pin your link.' },
+  { name: 'More visitors', arrive: 'More visitors arrived.', viral: 'One group is about to go viral.' }];
+let G;
+function fresh() {
+  G = { hist: [[0, 0, BUDGET]], ev: [], t: 0, on: false, over: false, nodes: [], links: [], reqs: [], served: 0, drops: 0, lost: {}, budget: BUDGET, tune: {}, round: 0, nextPick: FIRST, nextUser: 11, nextEvent: 47, pops: [], stock: [], picked: [], id: 0, heal: 0, bought: 0, rev: 0, picks: 0, pickExpiry: 0, marks: {}, armor: 3, people: (() => { const a = PERSONAS.slice(1, -1); for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; })() };
+  const wide = clamp((W - 420) / 900, 0, 1), ox = .11 + .075 * wide;   // phone keeps the tight triangle, desktop spreads out
+  add('users', .5 - ox, .55 + .03 * wide); add('server', .5, .44 - .04 * wide); add('db', .5 + ox, .55 + .03 * wide);
+}
+function add(kind, fx, fy, abs) { const n = { id: G.id++, kind, x: abs ? fx : fx * W, y: abs ? fy : fy * H, q: [], coming: 0, busy: 0, rate: 1, down: 0, viral: 0, warn: 0, acc: rnd(), size: kind === 'users' && G.nodes.length ? .65 + rnd() * .7 : 1, hot: 0, born: G.t, hurt: 0, no: G.nodes.filter(m => m.kind === kind).length + 1 }; if (kind === 'users') n.who = G.nodes.some(m => m.kind === 'users') ? (G.people.shift() || PERSONAS[PERSONAS.length - 1]) : PERSONAS[0]; G.nodes.push(n); G.rev++;
+  const lb = G.nodes.find(m => m.kind === 'lb'); if (kind === 'lb') { for (const m of G.nodes) m.pin = null; for (const m of G.nodes) if (m.kind === 'server') connect(n, m); for (const m of G.nodes) if (m.kind === 'users') { for (const l of G.links.filter(l => l.a === m || l.b === m)) cut(l); connect(m, n); } } else if (lb && (kind === 'users' || kind === 'server')) connect(lb, n);
+  return n; }
+/* With more than one of a kind, each has a number, so a message can say which one it means. */
+const title = n => KIND[n.kind].name + (n.no && G.nodes.filter(m => m.kind === n.kind).length > 1 ? ' ' + n.no : ''), your = n => title(n) === KIND[n.kind].name ? 'Your ' + title(n).toLowerCase() : title(n);
+const capOf = n => KIND[n.kind].cap + (G.tune.buffer ? 14 : 0) + (n.kind === 'server' && G.tune.async ? 12 : 0), load = n => (n.q.length + n.coming) / capOf(n);
+const linked = (a, b) => G.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+const PAIRS = { users: ['server', 'lb'], lb: ['users', 'server'], server: ['users', 'lb', 'db', 'cache', 'queue', 'replica'], cache: ['server', 'db', 'replica'], queue: ['server', 'db'], replica: ['db', 'server', 'cache'], db: ['server', 'cache', 'queue', 'replica'] };
+const fits = (a, b) => a !== b && PAIRS[a.kind].includes(b.kind);
+const NEED = { users: ['server'], lb: ['server', 'users'], server: ['users', 'db'], db: ['server'], cache: ['server', 'db'], queue: ['server', 'db'], replica: ['db', 'server'] };
+const has = (n, k) => G.links.some(l => (l.a === n && l.b.kind === k) || (l.b === n && l.a.kind === k)), missing = n => NEED[n.kind].filter(k => !has(n, k) && !(n.kind === 'users' && has(n, 'lb')) && !(n.kind === 'server' && k === 'users' && has(n, 'lb')));
+function connect(a, b) { if (!a || !b || !fits(a, b) || linked(a, b)) return false; G.links.push({ a, b, born: G.t }); G.rev++; return true; }
+function cut(l) { const i = G.links.indexOf(l); if (i < 0) return; G.links.splice(i, 1); G.rev++; }
+const takes = (n, r) => r.stage === 'server' ? n.kind === 'server' : r.stage === 'read' ? n.kind === 'cache' || n.kind === 'replica' || n.kind === 'db' : r.stage === 'miss' ? n.kind === 'db' || n.kind === 'replica' : r.stage === 'write' ? n.kind === 'queue' || n.kind === 'db' : n.kind === 'db';
+function route(from, r) {                          // cheapest way to a machine that can do the next job
+  const best = new Map([[from, 0]]), via = new Map(), open = [from]; let win = null, cost = Infinity;
+  while (open.length) {
+    open.sort((a, b) => best.get(b) - best.get(a)); const n = open.pop(), c = best.get(n); if (c >= cost) break;
+    if (n !== from && takes(n, r) && !n.down && (n.kind !== 'replica' || has(n, 'db'))) { const total = c + load(n) * 3 + Math.min(2, n.b || 0) * 1.6 + (n.kind === 'cache' && r.stage === 'read' ? -.6 : 0) + (n.kind === 'queue' ? -.2 : 0) + 1; if (total < cost) { cost = total; win = n; } }
+    if (n !== from && (n.kind === 'users' || n.down)) continue;
+    for (const l of G.links) { const m = l.a === n ? l.b : l.b === n ? l.a : null; if (!m) continue; const d = c + .35 + dist(n, m) / 700; if (d < (best.get(m) ?? Infinity)) { best.set(m, d); via.set(m, n); if (!open.includes(m)) open.push(m); } }
+  }
+  if (!win) return null; const path = [win]; while (via.get(path[0]) !== from) path.unshift(via.get(path[0])); return path;
+}
+function drop(n, r, why) {
+  G.drops++; G.lastDrop = G.t; if (G.armor >= 1) G.armor--; else { G.budget -= 1.6; G.bruise = 1; } G.lost[n.kind] = (G.lost[n.kind] || 0) + 1; if (why === 'route') G.noRoute = (G.noRoute || 0) + 1; n.hurt = 1; pop(n.x, n.y, 'drop'); sound('drop');
+  if (G.drops === 1) say('You lost a request. A few losses are forgiven. After that, each one costs health.');
+  if (G.budget <= 0 && !G.over) end();
+}
+const pop = (x, y, k) => { if (G.pops.length < (k === 'drop' ? 40 : 14)) G.pops.push({ x, y, k, t: 0 }); };
+function serve(n, r) { if (n.kind === 'db' && r.w) for (const l of G.links) { const m = l.a === n ? l.b : l.b === n ? l.a : null; if (m?.kind === 'replica') G.reqs.push({ copy: true, w: true, from: n, to: m, path: [], p: 0, len: Math.max(30, dist(n, m)), side: 0 }); }
+  G.served++; pop(n.x, n.y, r.w ? 'write' : 'read'); sound(r.w ? 'write' : 'read'); }
+function arrive(n, r) { n.coming--; if (r.w) n.inW = (n.inW || 0) + 1; else n.inR = (n.inR || 0) + 1; if (n.q.length >= capOf(n)) return drop(n, r); r.wait = 0; n.q.push(r); }
+function send(n, r) { const path = route(n, r); if (!path) return false; r.path = path; const goal = path[path.length - 1]; if (r.stage === 'queued' && load(goal) > .6) return false; goal.coming++; r.goal = goal; hop(n, r); return true; }
+function hop(from, r) { r.from = from; r.to = r.path.shift(); r.p = 0; r.len = Math.max(30, dist(from, r.to)); r.side = r.side ?? (rnd() - .5) * 8; if (!G.reqs.includes(r)) G.reqs.push(r); }
+/* How busy a machine is: work arriving each second, against what it can do. Above 1, its queue grows. */
+function busy(n, more = {}, readF = 1, rateF = 1, writeF = 1) {
+  const keep = G.tune; G.tune = { ...keep, ...more }; const v = ((n.rr || 0) * readF * cost(n, { w: false }) + (n.wr || 0) * writeF * cost(n, { w: true })) / rateF; G.tune = keep; return v;
+}
+const many = k => G.nodes.filter(n => n.kind === k).length, worst = k => G.nodes.filter(n => n.kind === k).sort((a, b) => busy(b) - busy(a))[0];
+function busiest() { return G.nodes.filter(n => !['users', 'queue', 'lb'].includes(n.kind)).sort((a, b) => busy(b) - busy(a))[0]; }
+function effect(k) {                               // what a choice would do to the machine it helps, right now
+  const top = busiest(), dbs = [worst('db'), worst('replica')].filter(Boolean).sort((a, b) => busy(b) - busy(a)), db = worst('db'), rd = dbs[0], sv = worst('server'), to = (n, v) => ({ n, from: busy(n), to: v }), split = n => busy(n) * many(n.kind) / (many(n.kind) + 1);
+  if (k === 'index' || k === 'nplus') return to(rd, busy(rd, { [k]: true })); if (k === 'batch') return to(db, busy(db, { [k]: true })); if (k === 'pool' || k === 'async') return to(sv, busy(sv, { [k]: true }));
+  if (k === 'cdn') return to(sv, busy(sv, {}, .67)); if (k === 'shard') return to(db, busy(db, { shard: true })); if (k === 'lb') { const l = G.nodes.filter(n => n.kind === 'server'); return to(sv, l.reduce((t, n) => t + busy(n), 0) / l.length); } if (k === 'heal') return null;
+  if (k === 'memory') return to(rd, busy(rd, {}, .66)); if (k === 'cache') return many('cache') ? to(worst('cache'), split(worst('cache'))) : to(db, busy(db, {}, .22)); if (k === 'replica' && rd.kind === 'replica') return to(rd, split(rd)); if (k === 'replica') { const c = KIND.db.rate * db.rate; return to(db, busy(db, {}, c / (c + KIND.replica.rate))); }
+  if (k === 'server') return to(sv, split(sv)); if (k === 'db') return to(db, split(db)); if (k === 'big') return to(top, busy(top) / BIG); if (k === 'queue') return to(db, busy(db, {}, 1, 1, .45)); return null;
+}
+function cost(n, r) {                              // seconds of work
+  const base = 1 / (KIND[n.kind].rate * n.rate);
+  if (n.kind === 'server') return base / ((G.tune.pool ? 1.4 : 1) * (G.tune.async ? 1.3 : 1)); if (n.kind === 'db' || n.kind === 'replica') return (G.tune.shard ? 1 / 1.8 : 1) * (r.w ? base * (G.tune.batch ? .5 : 1) : base * (G.tune.index ? .5 : 1) * (G.tune.nplus ? .6 : 1)); return base;
+}
+function finish(n, r) {                            // false: it has nowhere to go yet
+  if (n.kind === 'users') { if (G.tune.cdn && !r.w && !r.seen) { r.seen = 1; if (rnd() < .33) { serve(n, r); return true; } } return send(n, r); }
+  if (n.kind === 'server') { if (r.stage === 'server') { if (!r.w && G.tune.memory && rnd() < .34) { serve(n, r); return true; } r.stage = r.w ? 'write' : 'read'; } return send(n, r); }
+  if (n.kind === 'cache') { if (r.stage === 'read') { if (rnd() < .78) { serve(n, r); return true; } r.stage = 'miss'; } return send(n, r); }
+  if (n.kind === 'queue') { r.stage = 'queued'; return send(n, r); }
+  serve(n, r); return true;
+}
+const perUser = () => (.8 + .3 * clamp(G.t / 45) + Math.max(0, G.t - 35) / 250) * (1 + (Math.max(0, G.t - 40) / 175) ** 2);
+function step(dt) {
+  if (G.over) return; G.t += dt; const t = G.t; G.armor = Math.min(3, (G.armor ?? 3) + dt * .25); if (t - (G.lastDrop ?? -9) > 6) G.budget = Math.min(BUDGET, G.budget + dt * .35);
+  if (G.budget < 15) G.clutch = 1; else if (G.clutch && G.budget > 32) { G.clutch = 0; G.ev.push([t, 'Clutch save', 0]); sound('level'); say('That was close. Health is back above 32.', 0, null, 1); }
+  if (!G.crashed && t > 55) { const srv = G.nodes.find(n => n.kind === 'server' && !n.down); if (srv) { G.crashed = 1; srv.down = G.tune.heal ? 2 : 11; G.rev++; G.ev.push([t, `${title(srv)} crashed`, 1]); sound('crash'); say(G.tune.heal ? `${title(srv)} crashed. It’s restarting by itself.` : `${title(srv)} crashed. Tap it to restart. It will not be the last time.`, 0, srv, 2); } } G.bruise = Math.max(0, (G.bruise || 0) - dt * 2.5);
+  if (!G.said3 && t > LEVEL3 && G.round >= SOFT_ROUNDS) { G.said3 = 1; say('Level 3. New ways to scale: load balancer, CDN and more.'); sound('level'); }
+  for (const n of G.nodes) {
+    n.hurt = Math.max(0, n.hurt - dt * 1.6); const sm = Math.min(1, dt / 5); n.rr = (n.rr || 0) + ((n.inR || 0) / dt - (n.rr || 0)) * sm; n.wr = (n.wr || 0) + ((n.inW || 0) / dt - (n.wr || 0)) * sm; n.inR = n.inW = 0; if (n.kind !== 'users') n.b = busy(n); n.hot += (load(n) - n.hot) * Math.min(1, dt * 6);
+    if (n.warn > 0 && (n.warn -= dt) <= 0) { n.viral = 9; } if (n.viral > 0) n.viral -= dt;
+    if (n.down > 0) { n.down -= dt; if (n.down <= 0) { n.down = 0; G.rev++; } continue; }
+    if (n.kind === 'users') { n.acc += dt * perUser() * n.size * (n.viral > 0 ? (G.tune.limit ? 1.6 : 3) : 1); while (n.acc >= 1) { n.acc -= 1; const r = { w: rnd() < .3, stage: 'server', wait: 0 }; if (n.q.length >= capOf(n)) drop(n, r, 'route'); else n.q.push(r); } }
+    for (const r of n.q) r.wait += dt;
+    if (!n.q.length) { n.busy = 0; continue; }
+    n.busy += dt;
+    for (let k = 0; k < 8 && n.q.length; k++) {
+      const r = n.q[0], c = n.kind === 'users' ? .05 : cost(n, r); if (n.busy < c) break;
+      if (finish(n, r)) { n.q.shift(); n.busy -= c; } else { n.busy = Math.min(n.busy, c); if (n.kind !== 'queue' && r.wait > 9) { n.q.shift(); drop(n, r, 'route'); } else if (n.q.length > 1) n.q.push(n.q.shift()); break; }
+    }
+  }
+  for (let i = G.reqs.length - 1; i >= 0; i--) {
+    const r = G.reqs[i]; if (!linked(r.from, r.to)) { G.reqs.splice(i, 1); if (r.copy) continue; r.goal.coming--; r.wait = 0; if (r.from.q.length < capOf(r.from) + 4) r.from.q.unshift(r); else drop(r.from, r); continue; }   // the cable was cut
+    r.p += dt * 380 / r.len; if (r.p < 1) continue; if (r.copy) { G.reqs.splice(i, 1); continue; } if (r.path.length) hop(r.to, r); else { G.reqs.splice(i, 1); arrive(r.to, r); }
+  }
+  if (t - (G.ht || 0) >= 2) { G.hist.push([t, (G.served - (G.hs || 0)) / (t - (G.ht || 0)), Math.max(0, G.budget)]); G.ht = t; G.hs = G.served; }
+  for (const p of G.pops) p.t += dt; G.pops = G.pops.filter(p => p.t < .7);
+  if (t > G.nextUser && G.nodes.filter(n => n.kind === 'users').length < 9) { G.nextUser = t + 28; const s = freeSpot(); const nu = add('users', s.x, s.y, 1); sound('new'); say(G.nodes.some(m => m.kind === 'lb') ? `${nu.who.arrive} The load balancer took them.` : `${nu.who.arrive} Connect them to a server.`, 0, nu, 1); }
+  if (t > G.nextEvent) { G.nextEvent = t + Math.max(14, 26 - t / 25); const crash = rnd() < .45, pool = G.nodes.filter(n => crash ? n.kind !== 'users' && !n.down : n.kind === 'users' && n.viral <= 0); const n = pool[rnd() * pool.length | 0]; if (n) if (crash) { G.crashed = 1; n.down = G.tune.heal ? 2 : 11; G.rev++; G.ev.push([t, `${title(n)} crashed`, 1]); sound('crash'); say(G.tune.heal ? `${title(n)} crashed. It’s restarting by itself.` : `${title(n)} crashed. Tap it to restart.`, 0, n, 2); } else { n.warn = 3; say(G.tune.limit ? `${n.who.viral} Your limit caps the spike.` : `${n.who.viral} Three times the traffic.`, 0, n, 2); } }
+  if (G.picks > 0 && t > G.pickExpiry) { G.picks--; G.pickExpiry = t + PICK_TTL; say('An improvement expired unused. Use the next one sooner.'); }
+  if (t > G.nextPick) { if (G.picks >= PICK_MAX) { G.nextPick = t + 2; if (!G.bankSaid) { G.bankSaid = 1; say(`You are banking ${PICK_MAX} improvements. Spend one to earn more.`); } } else { G.nextPick = t + EVERY; offer(); } }
+}
+function freeSpot() {
+  let best = null, sc = -1; for (let i = 0; i < 60; i++) { const e = rnd() * 4 | 0, m = R * 1.9, x = e === 0 ? m : e === 1 ? W - m : m + rnd() * (W - 2 * m), y = e === 2 ? m : e === 3 ? H - m * 1.35 : m + rnd() * (H - 2.35 * m), d = Math.min(...G.nodes.map(n => Math.hypot(n.x - x, n.y - y))); if (d > sc) { sc = d; best = { x, y }; } if (d > R * 5.5 && i > 8) break; } return best;
+}
+function tap(n) { if (n.down > .6) { n.down = .6; sound('fix'); return true; } return false; }
+const HELP = { server: ['pool', 'async', 'server', 'big', 'cdn', 'lb'], db: ['index', 'nplus', 'batch', 'memory', 'cache', 'replica', 'db', 'big', 'shard'], replica: ['index', 'nplus', 'replica', 'big'], cache: ['cache', 'big'] };
+function options(not = []) {                               // three choices, and the busiest machine always gets some
+  const ok = k => !not.includes(k), soft = SOFT.filter(k => !G.tune[k] && ok(k)), hard = ['server', 'cache', 'db', 'replica', 'queue', 'big', ...(level() >= 2 && !G.tune.heal ? ['heal'] : [])].filter(k => ok(k) && (k !== 'big' || (busiest().rate <= 2.5 && G.picked[G.picked.length - 1] !== 'big'))), early = level() === 1, far = level() < 3 ? [] : ['cdn', 'heal', 'lb', 'shard'].filter(k => !G.tune[k] && (k !== 'lb' || (many('server') > 1 && !many('lb'))) && (k !== 'shard' || many('db') > 1)).filter(ok), top = busiest(), o = [], left = a => a.filter(k => !o.includes(k)), pull = (a, n) => { a = left(a); while (n-- > 0 && a.length) o.push(a.splice(rnd() * a.length | 0, 1)[0]); };
+  const good = HELP[top.kind].filter(k => !(top.kind === 'db' && k === 'cache' && many('cache')) && (early ? soft : [...soft, ...hard, ...far]).includes(k)); if (far.length) pull(far, 1);
+  if (busy(top) > .5 && !not.length) { pull(good, far.length ? 1 : 2); if (!o.length) pull(HELP[top.kind].filter(k => hard.includes(k)), 1); }     // nothing left to tune: then a machine it is
+  if (early) { if (G.round === 0 && !not.length) for (const k of ['index', 'pool']) if (!o.includes(k) && o.length < 3) o.push(k); pull(soft, 3 - o.length); }
+  else { if (!o.some(k => CARDS[k].soft) && o.length < 3) pull(soft, 1); pull(hard, 3 - o.length); }
+  if (o.length < 3) pull(hard, 3 - o.length); return o.slice(0, 3);
+}
+function current() { const top = busiest(); if (!G.offer || (!G.swapped && busy(top) > .5 && !G.offer.some(k => HELP[top.kind].includes(k)))) G.offer = options(); return G.offer; }
+const DID = { pool: 'Reused connections', async: 'Servers multitask', index: 'Added an index', nplus: 'Lists in one query', batch: 'Saved in batches', memory: 'Pages kept in memory', buffer: 'Longer line', heal: 'Automatic restarts', cdn: 'Added a CDN', shard: 'Split the database', lb: 'Added a load balancer', limit: 'Limited requests', server: 'Added a server', db: 'Added a database', cache: 'Added a cache', queue: 'Added a queue', replica: 'Added a read replica', big: 'Bigger machine' };
+function swap() { if (G.swapped) return false; const o = options(current()); if (o.length < 3) return false; G.offer = o; return G.swapped = true; }     // a gamble: the new three come with no promise to help
+function choose(k) {
+  G.swapped = false; G.gaveUp = null;
+  G.round++; G.picked.push(k); G.ev.push([G.t, DID[k], 0, k]); const c = CARDS[k];
+  if (c.soft || c.tune) { G.tune[k] = true; if (k === 'buffer') G.budget = Math.min(BUDGET, G.budget + 10); } else { G.bought++; if (k === 'big') { const m = busiest(); m.rate *= BIG; pop(m.x, m.y, 'read'); } else G.stock.push(k); }
+}
+const spotOk = (x, y) => x > 0 && y > 0 && x < W && y < H;
+function place(k, x, y) { const i = G.stock.indexOf(k); if (i < 0 || !spotOk(x, y)) return null; G.stock.splice(i, 1); return add(k, x, y, 1); }
+
+/*UI*/
+/* ---------- sound: soft notes, made here ---------- */
+let AC = null, OUT = null, quiet = false, lastNote = 0, lastDropNote = 0; try { quiet = localStorage.getItem('stay-up-sound') === 'off'; } catch { } const SCALE = [392, 440, 523, 587, 659, 784];
+function wakeSound() {                             // browsers only allow sound after a click
+  if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); const c = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = 4.5; OUT.connect(c).connect(AC.destination); } catch { }
+  if (AC?.state === 'suspended') AC.resume();
+}
+function note(f, d, v, type = 'sine', to) { const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(OUT); o.start(t); o.stop(t + d + .02); }
+function sound(k) {
+  if (!AC || quiet) return; const now = performance.now();
+  if (k === 'read' || k === 'write') { if (now - lastNote < 95) return; lastNote = now; return note(SCALE[Math.random() * 6 | 0] * (k === 'write' ? .5 : 1), .28, .022); }
+  if (k === 'drop') { if (now - lastDropNote < 150) return; lastDropNote = now; note(150, .22, .045, 'triangle', 70); } if (k === 'new') { note(523, .3, .04); setTimeout(() => note(784, .4, .04), 110); } if (k === 'crash') note(220, .5, .07, 'sawtooth', 60); if (k === 'fix') { note(330, .15, .05); setTimeout(() => note(660, .25, .05), 80); } if (k === 'level') [392, 523, 659, 784].forEach((f, i) => setTimeout(() => note(f, .35, .045), i * 85)); if (k === 'link') note(660, .1, .04, 'triangle');
+}
+
+/* ---------- layout: after every change, find a tidier picture and glide there ---------- */
+const side = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+const crosses = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+function offWire(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)); return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y); }
+/* A force graph: everything pushes apart, cables pull like springs, and the middle holds it together.
+   Servers end up as hubs, with their users gathered around them. */
+function settleGraph(N, L, steps) {
+  const n = N.length; let ax = Math.sqrt(clamp(W / H, .5, 2.1)), ay = 1 / ax; const mx = Math.max(R * 1.9, 48), top = R * 1.6, low = H - R * 2.8, midY = (top + low) / 2, deg = N.map(() => 0); for (const l of L) { deg[l[0]]++; deg[l[1]]++; }
+  let S = clamp(Math.sqrt(W * H / n) * .62, R * 3, n <= 4 ? R * 4.1 : R * 6.5); for (const m of N) m.vx = m.vy = 0; const pinned = N.some(m => m.pin), hold = () => { if (pinned) for (const m of N) if (m.pin) { m.x = m.pin.x; m.y = m.pin.y; } else { m.x = clamp(m.x, mx, W - mx); m.y = clamp(m.y, top, low); } };
+  for (let step = 0; step < steps; step++) {
+    const heat = Math.max(.02, 1 - step / steps) ** 1.1;
+    for (const m of N) { m.fx = (W / 2 - m.x) * .011 / ax; m.fy = (midY - m.y) * .011 / ay; }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const a = N[i], b = N[j]; let dx = (b.x - a.x) / ax || Math.random() - .5, dy = (b.y - a.y) / ay || Math.random() - .5; const d = Math.hypot(dx, dy) || 1, f = Math.min(7, S * S * .055 / d) * (a.users && b.users ? 1 : 1.4); dx = dx / d * ax; dy = dy / d * ay; a.fx -= dx * f; a.fy -= dy * f; b.fx += dx * f; b.fy += dy * f;
+    }
+    for (const [p, q] of L) {
+      const a = N[p], b = N[q], leaf = a.users || b.users, want = leaf ? S * .8 : S * 1.15, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx / ax, dy / ay) || 1, f = (d - want) / d * .22 / Math.max(1, Math.min(deg[p], deg[q]) * .7), k = deg[p] / (deg[p] + deg[q]); a.fx += dx * f * (1 - k); a.fy += dy * f * (1 - k); b.fx -= dx * f * k; b.fy -= dy * f * k;
+      const real = dx * dx + dy * dy || 1, len = Math.sqrt(real);
+      for (const m of N) if (m !== a && m !== b) {  // a cable shouldn't run through a machine
+        const t = ((m.x - a.x) * dx + (m.y - a.y) * dy) / real; if (t < .03 || t > .97) continue; const px = m.x - a.x - dx * t, py = m.y - a.y - dy * t, z = Math.hypot(px, py), near = R * 2; if (z >= near) continue;
+        const o = (near - z) / near * 3.2, sx = z < 1 ? -dy / len : px / z, sy = z < 1 ? dx / len : py / z; m.fx += sx * o; m.fy += sy * o; a.fx -= sx * o * .5; a.fy -= sy * o * .5; b.fx -= sx * o * .5; b.fy -= sy * o * .5;
+      }
+    }
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const m of N) { m.vx = (m.vx + m.fx * heat) * .72; m.vy = (m.vy + m.fy * heat) * .72; const v = Math.hypot(m.vx, m.vy), cap = R * .7; if (v > cap) { m.vx *= cap / v; m.vy *= cap / v; } m.x += m.vx; m.y += m.vy; x0 = Math.min(x0, m.x); x1 = Math.max(x1, m.x); y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y); }
+    // keep it in the middle and make it fit, without squashing anything against a wall
+    const over = Math.max((x1 - x0) / (W - 2 * mx), (y1 - y0) / (low - top)), k = over > 1 ? 1 / over : 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (!pinned) for (const m of N) { m.x = W / 2 + (m.x - cx) * k; m.y = midY + (m.y - cy) * k; } hold();
+    const wx = (x1 - x0) / (W - 2 * mx), wy = (y1 - y0) / (low - top); if (n > 3) ax = clamp(ax * (wx > wy * 1.12 ? .992 : wy > wx * 1.12 ? 1.008 : 1), .5, 1.6); ay = 1 / ax;     // stretch towards the empty side
+    S = clamp(S * (over > .97 ? .985 : over < .85 ? 1.006 : 1), R * 2.2, R * 7.5);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * .84, d = Math.hypot(dx, dy) || 1, gap = R * 3.05 - d; if (gap > 0) { const c = gap / d * .28; a.x -= dx * c; b.x += dx * c; a.y -= dy * c; b.y += dy * c; } }
+    hold();
+  }
+  for (const m of N) { m.x = clamp(m.x, mx, W - mx); m.y = clamp(m.y, top, low); }
+}
+function untidy(N, L, from) {                      // lower is cleaner
+  let c = 0; for (let i = 0; i < L.length; i++) { const a = N[L[i][0]], b = N[L[i][1]]; for (let j = i + 1; j < L.length; j++) { const [p, q] = L[j]; if (p !== L[i][0] && p !== L[i][1] && q !== L[i][0] && q !== L[i][1] && crosses(a, b, N[p], N[q])) c += 1; } for (const m of N) if (m !== a && m !== b) { const d = offWire(m, a, b); if (d < R * 1.3) c += 5; } }
+  for (let i = 0; i < N.length; i++) { c += Math.hypot(N[i].x - from[i].x, N[i].y - from[i].y) / R * .035; for (let j = i + 1; j < N.length; j++) if (Math.hypot(N[i].x - N[j].x, N[i].y - N[j].y) < R * 2.5) c += 6; } return c;
+}
+let tidied = '', plan = null;
+function tryOne() {                                // one arrangement per frame, so the game never stutters
+  const now = plan.now, N = plan.best && plan.n % 3 ? plan.best.map(m => ({ ...m })) : now.map(m => ({ ...m })), k = plan.n++;
+  if (k) for (let i = 0; i < 1 + k % 3; i++) { const free = N.filter(m => !m.pin), own = free.filter(m => !m.users), a = own[Math.random() * own.length | 0], b = Math.random() < .5 ? free[Math.random() * free.length | 0] : own[Math.random() * own.length | 0]; if (!a || !b) break;[a.x, b.x] = [b.x, a.x];[a.y, b.y] = [b.y, a.y]; }
+  settleGraph(N, plan.links, k ? 150 : 300); const c = untidy(N, plan.links, now); if (!plan.best || c < plan.cost - .3) { plan.best = N; plan.cost = c; G.nodes.forEach((m, i) => { if (N[i]) { m.tx = N[i].x; m.ty = N[i].y; } }); }
+}
+function warm() {
+  const key = G.nodes.length + ':' + G.links.map(l => l.a.id * 100 + l.b.id).join() + ':' + W + 'x' + H; if (key === tidied) return; tidied = key; const fresh = G.links.filter(l => !l.known); for (const l of fresh) l.known = true;
+  if (G.nodes.some(n => n.pin)) {                  // they arranged it themselves: only the newcomers look for a spot
+    plan = null; for (const n of G.nodes) if (!n.pin && (n.tx === undefined || (n.kind === 'users' && fresh.some(l => l.a === n || l.b === n)))) findSpot(n); return;
+  }
+  if (G.nodes.length <= 3) { plan = null; for (const n of G.nodes) { n.tx = n.x; n.ty = n.y; } return; }
+  const at = new Map(G.nodes.map((n, i) => [n, i]));
+  plan = { n: 0, best: null, cost: 1e9, now: G.nodes.map(n => ({ x: n.tx ?? n.x, y: n.ty ?? n.y, users: n.kind === 'users', pin: n.pin && { ...n.pin } })), links: G.links.map(l => [at.get(l.a), at.get(l.b)]) };
+}
+function findSpot(n) {
+  const mine = G.links.filter(l => l.a === n || l.b === n).map(l => l.a === n ? l.b : l.a), P = m => ({ x: m.tx ?? m.x, y: m.ty ?? m.y }), rest = G.nodes.filter(m => m !== n).map(P), wires = G.links.filter(l => l.a !== n && l.b !== n).map(l => [P(l.a), P(l.b)]), ends = mine.map(P); let best = null, low2 = 1e9;
+  for (let i = 0; i < 260; i++) { const p = { x: R * 2 + Math.random() * (W - R * 4), y: R * 1.6 + Math.random() * (H - R * 4.4) }; let c = 0; for (const q of rest) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < R * 3.3) c += 40 * (R * 3.3 - d) / R; } for (const [a, b] of wires) if (offWire(p, a, b) < R * 1.8) c += 8; for (const e of ends) { c += Math.abs(Math.hypot(p.x - e.x, p.y - e.y) - R * 4.6) / R * 1.6; for (const [a, b] of wires) if (crosses(p, e, a, b)) c += 5; for (const q of rest) if (q.x !== e.x && offWire(q, p, e) < R * 1.4) c += 8; } if (!ends.length) c += Math.hypot(p.x - W / 2, p.y - H / 2) / R * .15; if (c < low2) { low2 = c; best = p; } }
+  n.tx = best.x; n.ty = best.y;
+}
+function glide(dt) {
+  if (drag?.moved) return;                          // never move things out from under someone's finger
+  warm(); if (plan && plan.n < 24) { const end = performance.now() + 5; do tryOne(); while (plan.n < 24 && performance.now() < end); }
+  if (still.matches) { for (const n of G.nodes) if (n.tx !== undefined) { n.x = n.tx; n.y = n.ty; } return; }
+  for (let left = Math.min(.05, dt); left > 0; left -= 1 / 120) for (const n of G.nodes) if (n.tx !== undefined) { const h = Math.min(left, 1 / 120); n.sx = (n.sx || 0) + ((n.tx - n.x) * 34 - (n.sx || 0) * 8.6) * h; n.sy = (n.sy || 0) + ((n.ty - n.y) * 34 - (n.sy || 0) * 8.6) * h; n.x += n.sx * h; n.y += n.sy * h; }
+}
+function moveTo(n, x, y) {                         // put it where they dropped it, just clear of its neighbours
+  const p = { x, y }; for (let k = 0; k < 40; k++) { let ok = true; for (const m of G.nodes) if (m !== n) { const mx = m.tx ?? m.x, my = m.ty ?? m.y, dx = p.x - mx || .1, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < R * 2.7) { ok = false; p.x += dx / d * (R * 2.75 - d); p.y += dy / d * (R * 2.75 - d); } } p.x = clamp(p.x, R * 1.4, W - R * 1.4); p.y = clamp(p.y, R * 1.4, H - R * 2.4); if (ok) break; }
+  n.pin = p; n.tx = p.x; n.ty = p.y; n.x = x; n.y = y; n.sx = n.sy = 0; if (plan) plan.n = 99;
+}
+function tidyUp() { for (const n of G.nodes) n.pin = null; tidied = ''; }
+const crowd = n => { const v = Math.round(perUser() * n.size * 150 * (n.viral > 0 ? (G.tune.limit ? 1.6 : 3) : 1) / 10) * 10; return `${n.who.name} · ${v.toLocaleString('en')}`; };
+
+/* which machines a choice touches, and how busy each would be */
+function touches(k) {
+  const of = (...t) => G.nodes.filter(n => t.includes(n.kind)), all = (l, f) => l.map(n => [n, f(n)]), sv = of('server'), db = of('db'), data = of('db', 'replica'), cut = l => all(l, n => busy(n) * l.length / (l.length + 1));
+  if (k === 'index' || k === 'nplus') return all(data, n => busy(n, { [k]: true })); if (k === 'batch') return all(db, n => busy(n, { batch: true })); if (k === 'memory') return all(data, n => busy(n, {}, .66));
+  if (k === 'pool' || k === 'async') return all(sv, n => busy(n, { [k]: true })); if (k === 'big') return [[busiest(), busy(busiest()) / BIG]]; if (k === 'server') return cut(sv); if (k === 'db') return cut(db);
+  if (k === 'cache') return many('cache') ? cut(of('cache')) : all(db, n => busy(n, {}, .22)); if (k === 'replica') { const x = effect(k); return x.n.kind === 'replica' ? cut(of('replica')) : all(db, n => busy(n) * x.to / (x.from || 1)); }
+  if (k === 'cdn') return all(sv, n => busy(n, {}, .67)); if (k === 'shard') return all(db, n => busy(n, { shard: true })); if (k === 'lb') { const avg = sv.reduce((t, n) => t + busy(n), 0) / sv.length; return all(sv, () => avg); }
+  if (k === 'queue') return all(db, n => busy(n, {}, 1, 1, .45)); if (k === 'limit') return of('users').map(n => [n]); return G.nodes.filter(n => n.kind !== 'users').map(n => [n]);
+}
+const each = (t, one, more) => many(t) > 1 ? more : one;
+const WHO = { index: () => each('db', 'Your database', 'All your databases'), nplus: () => each('db', 'Your database', 'All your databases'), batch: () => each('db', 'Your database', 'All your databases'), memory: () => each('db', 'Your database', 'All your databases'), pool: () => each('server', 'Your server', 'All your servers'), async: () => each('server', 'Your server', 'All your servers'),
+  big: () => many(busiest().kind) > 1 ? `Only ${title(busiest())}` : your(busiest()), buffer: () => 'Every machine', heal: () => 'Every machine', cdn: () => each('server', 'Your server', 'All your servers'), shard: () => 'All your databases', lb: () => 'Connects itself to users and servers', limit: () => 'Every group of users', server: () => 'New: connect it to users and a database', db: () => 'New: connect it to a server', cache: () => 'New: connect it to a server and a database', queue: () => 'New: connect it to a server and a database', replica: () => 'New: connect it to a database and a server' };
+
+/* ---------- drawing ---------- */
+const rgb = s => { const n = parseInt(s.trim().slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, mixc = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)) + ')';
+function colours() { const s = getComputedStyle(document.documentElement), v = n => rgb(s.getPropertyValue(n)), bg = v('--bg'), fg = v('--fg'), ac = v('--accent'); col = { R: { bg, fg, ac }, bg: mixc(bg, bg, 0), fg: mixc(fg, fg, 0), ac: mixc(ac, ac, 0), face: mixc(bg, fg, .07), wire: mixc(bg, fg, .24), ring: mixc(bg, fg, .15), muted: mixc(bg, fg, .66), wash: mixc(bg, ac, .3) }; }
+function size() {
+  const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = r.width, h = r.height; if (!w || !h) return;
+  if (G) for (const n of G.nodes) { n.x *= w / W; n.y *= h / H; if (n.tx !== undefined) { n.tx *= w / W; n.ty *= h / H; } if (n.pin) { n.pin.x *= w / W; n.pin.y *= h / H; } } tidied = ''; W = w; H = h; R = Math.min(w, h) < 560 ? 23 : 29; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+}
+const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); };
+function icon(k, x, y, s, c) {
+  g.strokeStyle = g.fillStyle = c; g.lineWidth = s * .16; g.lineCap = g.lineJoin = 'round'; const cyl = (cx, cy, w, h) => { g.beginPath(); g.ellipse(cx, cy - h, w, w * .38, 0, 0, 7); g.moveTo(cx - w, cy - h); g.lineTo(cx - w, cy + h); g.ellipse(cx, cy + h, w, w * .38, 0, Math.PI, 0, true); g.lineTo(cx + w, cy - h); g.stroke(); };
+  if (k === 'users') { const one = (px, py, z) => { circle(px, py - z * .38, z * .3); g.fill(); g.beginPath(); g.arc(px, py + z * .62, z * .54, Math.PI, 0); g.closePath(); g.fill(); }; g.globalAlpha *= .55; one(x - s * .66, y - s * .08, s * .72); one(x + s * .66, y - s * .08, s * .72); g.globalAlpha /= .55; one(x, y + s * .12, s * .95); }
+  if (k === 'server') for (const j of [-1, 0, 1]) { g.beginPath(); g.moveTo(x - s * .55, y + j * s * .42); g.lineTo(x + s * .2, y + j * s * .42); g.stroke(); circle(x + s * .55, y + j * s * .42, s * .09); g.fill(); }
+  if (k === 'db') { cyl(x, y, s * .52, s * .46); g.beginPath(); g.ellipse(x, y, s * .52, s * .2, 0, 0, Math.PI); g.stroke(); } if (k === 'replica') { cyl(x - s * .24, y - s * .1, s * .36, s * .34); cyl(x + s * .34, y + s * .16, s * .3, s * .28); }
+  if (k === 'cache') { g.beginPath(); g.moveTo(x + s * .14, y - s * .72); g.lineTo(x - s * .4, y + s * .12); g.lineTo(x - s * .02, y + s * .12); g.lineTo(x - s * .14, y + s * .72); g.lineTo(x + s * .4, y - s * .14); g.lineTo(x + s * .02, y - s * .14); g.closePath(); g.fill(); }
+  if (k === 'lb') { circle(x - s * .55, y, s * .2); g.fill(); for (const j of [-1, 0, 1]) { g.beginPath(); g.moveTo(x - s * .45, y); g.lineTo(x + s * .5, y + j * s * .52); g.stroke(); circle(x + s * .58, y + j * s * .52, s * .15); g.fill(); } }
+  if (k === 'queue') for (const j of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + j * s * .44, y - s * .46); g.lineTo(x + j * s * .44, y + s * .46); g.lineWidth = s * .24; g.stroke(); }
+}
+let bare = false, look = null, view = 1, mouse = { x: -99, y: -99 }, drag = null, picked = null, clock = 0;
+const at = (x, y, slack = 8, not) => { let b = null, d = 1e9; for (const n of G.nodes) { if (n === not) continue; const k = Math.hypot(n.x - x, n.y - y); if (k < R + slack && k < d) { d = k; b = n; } } return b; };
+const plug = n => { const a = n.pa ?? -Math.PI / 4; return { x: n.x + Math.cos(a) * R * 1.3, y: n.y + Math.sin(a) * R * 1.3 }; }, PR = () => R < 26 ? 10 : 10.5, canPlug = n => n.down <= .6;
+const plugAt = (x, y, slack) => { let b = null, d = PR() + slack; for (const n of G.nodes) { if (!canPlug(n) || !missing(n).length) continue; const p = plug(n), k = Math.hypot(p.x - x, p.y - y); if (k < d && (k < PR() + 2 || k < Math.hypot(n.x - x, n.y - y))) { d = k; b = n; } } return b; };
+const wireAt = (x, y) => { let b = null, bd = 13; for (const l of G.links) { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, t = clamp(((x - l.a.x) * dx + (y - l.a.y) * dy) / (dx * dx + dy * dy)), d = Math.hypot(l.a.x + dx * t - x, l.a.y + dy * t - y); if (d < bd) { bd = d; b = l; } } return b; };
+const mid = l => ({ x: (l.a.x + l.b.x) / 2, y: (l.a.y + l.b.y) / 2 });
+function aim(dt) {                                // the + faces where a cable would go: the machine it still needs, or else the rest of the network
+  for (const n of G.nodes) {
+    const k = G.on ? missing(n)[0] : n === G.nodes[0] ? 'server' : n === G.nodes[1] ? (linked(G.nodes[0], G.nodes[1]) ? 'db' : 'users') : null, t = k && G.nodes.filter(m => m.kind === k && m !== n).sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y))[0];
+    let x, y; if (t) { x = t.x - n.x; y = t.y - n.y; } else { x = 0; y = 0; for (const m of G.nodes) if (m !== n) { const d = Math.hypot(m.x - n.x, m.y - n.y) || 1; x += (m.x - n.x) / d; y += (m.y - n.y) / d; } if (!x && !y) x = 1; }
+    let a = Math.atan2(y, x); if (a > Math.PI * .28 && a < Math.PI * .72) a = a < Math.PI / 2 ? Math.PI * .28 : Math.PI * .72;     // never on top of its own label
+    for (let i = 0; i < 8; i++) { const p = { x: n.x + Math.cos(a) * R * 1.3, y: n.y + Math.sin(a) * R * 1.3 }; if (!G.nodes.some(m => m !== n && Math.hypot(m.x - p.x, m.y - p.y) < R + 12)) break; a += (i % 2 ? -1 : 1) * (i + 1) * .45; }
+    if (n.pa === undefined || still.matches) n.pa = a; else { let d = a - n.pa; d = Math.atan2(Math.sin(d), Math.cos(d)); n.pa += d * Math.min(1, dt * 6); }
+  }
+}
+function draw() {
+  const open = !bare && choosing && !$('pick').hidden, room = open ? Math.max(90, $('pick').getBoundingClientRect().top - cv.getBoundingClientRect().top - 6) : H; if (!bare) { const to = Math.min(1, room / H); view += (to - view) * (still.matches ? 1 : .16); if (Math.abs(to - view) < .002) view = to; }
+  const small = !bare && view < .97, hitNow = open ? new Map(look ? touches(look) : [[busiest()]]) : null;
+  g.clearRect(0, 0, W, H); g.save(); if (small) { g.translate((W - W * view) / 2, 0); g.scale(view, view); } const pulse = still.matches ? .5 : (Math.sin(clock * 5) + 1) / 2, wiring = drag?.wire && drag.moved, hover = wiring && at(mouse.x, mouse.y, 24, drag.n), over = !drag && !small && plugAt(mouse.x, mouse.y, 4);
+  if (drag?.moved && !drag.wire) { const n = drag.n; n.x = clamp(mouse.x - drag.x + drag.ox, R * 1.2, W - R * 1.2); n.y = clamp(mouse.y - drag.y + drag.oy, R * 1.2, H - R * 2); }
+  for (const l of G.links) l.flow = 0; for (const r of G.reqs) { const l = linked(r.from, r.to); if (l) l.flow += 90 / r.len; }
+  for (const l of G.links) { l.at ??= clock; l.warm = (l.warm || 0) + (Math.min(1, l.flow / 1.1) - (l.warm || 0)) * .025; const fade = clamp((clock - l.at - .5) / .9); g.strokeStyle = l === picked ? col.ac : l.flow > 1.7 ? mixc(col.R.ac, col.R.fg, .25) : mixc(col.R.bg, col.R.fg, .22 + .3 * l.warm); g.lineWidth = R * (.09 + .2 * l.warm); g.lineCap = 'round'; const k = still.matches ? 1 : clamp((G.t - l.born) * 5 + (G.on ? 0 : 1)); g.beginPath(); g.moveTo(l.a.x, l.a.y); g.lineTo(l.a.x + (l.b.x - l.a.x) * k, l.a.y + (l.b.y - l.a.y) * k); g.stroke(); }
+  if (wiring) {
+    const bad = hover && (linked(hover, drag.n) || !fits(hover, drag.n)), z = hover || mouse; g.strokeStyle = bad ? col.wire : col.ac; g.lineWidth = R * .22; g.lineCap = 'round'; g.setLineDash(bad ? [3, 10] : []); g.beginPath(); g.moveTo(drag.n.x, drag.n.y); g.lineTo(z.x, z.y); g.stroke(); g.setLineDash([]); if (!hover) { circle(z.x, z.y, R * .3); g.fillStyle = col.ac; g.fill(); }
+  }
+  if (G.on && !bare && !small && !drag?.moved) for (const n of G.nodes) if (!n.down) for (const k of missing(n)) {
+    if (k === 'users' && n.kind === 'server' && many('users') === 0) continue; const t = G.nodes.filter(m => m.kind === k && m !== n).sort((a, b) => k === 'users' ? (b.size || 1) - (a.size || 1) : (a.b || 0) - (b.b || 0) || a.id - b.id)[0]; if (!t) continue;
+    const q = still.matches ? .5 : ease(clamp((clock % 1.9) / 1.3)), gd = Math.hypot(t.x - n.x, t.y - n.y) || 1, gx = (t.x - n.x) / gd, gy = (t.y - n.y) / gd, x1 = n.x + gx * (R + 4), y1 = n.y + gy * (R + 4), x2 = t.x - gx * (R + 7), y2 = t.y - gy * (R + 7); g.setLineDash([2, 11]); g.strokeStyle = col.ac; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); circle(x1 + (x2 - x1) * q, y1 + (y2 - y1) * q, 8); g.fillStyle = col.ac; g.fill();
+  }
+  for (const r of G.reqs) { const a = r.from, b = r.to, nx = -(b.y - a.y) / r.len * r.side, ny = (b.x - a.x) / r.len * r.side, x = a.x + (b.x - a.x) * r.p + nx, y = a.y + (b.y - a.y) * r.p + ny, s = R * .19; g.fillStyle = r.w ? col.ac : col.fg; if (r.w) g.fillRect(x - s, y - s, s * 2, s * 2); else if (r.stage === 'miss') { circle(x, y, s); g.fillStyle = col.bg; g.fill(); g.strokeStyle = col.fg; g.lineWidth = 2; g.stroke(); } else { circle(x, y, s); g.fill(); } }
+  for (const n of G.nodes) {
+    const sel = tapNode || keyboardNode; g.globalAlpha = wiring && n !== drag.n && !(fits(n, drag.n) && !linked(n, drag.n)) ? .28 : sel && n !== sel && !(fits(n, sel) && !linked(n, sel)) ? .35 : look && hitNow && !hitNow.has(n) ? .3 : 1; const dim = g.globalAlpha;
+    const users = n.kind === 'users'; if (users && G.tune.cdn && !small) { circle(n.x, n.y, R * 1.24); g.strokeStyle = col.muted; g.lineWidth = 2; g.setLineDash([3, 5]); g.stroke(); g.setLineDash([]); }
+    const hot = clamp(n.hot), age = still.matches ? 1 : clamp((G.t - n.born) * 3 + (G.on ? 0 : 1)), r = R * (.4 + .6 * ease(age)) * (1 + n.hurt * .08);
+    if (wiring && n !== drag.n && dim === 1) { circle(n.x, n.y, r + 9 + pulse * 4); g.strokeStyle = col.ac; g.lineWidth = 2.5; g.stroke(); }
+    if (sel && n === sel) { circle(n.x, n.y, r + 8 + pulse * 3); g.strokeStyle = col.ac; g.lineWidth = 3; g.stroke(); }
+    if (sel && n !== sel && dim === 1) { circle(n.x, n.y, r + 9 + pulse * 4); g.strokeStyle = col.ac; g.lineWidth = 2.5; g.stroke(); }
+    if (dim === 1 && (n.warn > 0 || n.viral > 0)) { circle(n.x, n.y, r + 8 + pulse * 10); g.strokeStyle = col.ac; g.globalAlpha = .7 - pulse * .5; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
+    if (dim === 1 && (hot > .75 || n.hurt > 0)) { circle(n.x, n.y, r + 9); g.fillStyle = col.wash; g.globalAlpha = Math.max(n.hurt, (hot - .75) * 3 * (.5 + pulse * .5)); g.fill(); g.globalAlpha = 1; }
+    circle(n.x, n.y, r); g.fillStyle = users ? col.fg : col.face; g.fill();
+    if (!users) { g.lineWidth = R * .17; g.strokeStyle = col.ring; g.stroke(); }
+    const full = users || n.kind === 'lb' ? 0 : n.kind === 'queue' ? hot : clamp(n.b || 0);     // the ring and the number are the same thing: how busy it is
+    if (full > .02 && !n.down) { g.beginPath(); g.arc(n.x, n.y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * full); g.strokeStyle = full > .85 ? col.ac : col.muted; g.lineWidth = R * .17; g.lineCap = 'butt'; g.stroke(); }
+    icon(n.kind, n.x, n.y, R * .62, users ? col.bg : n.down ? col.wire : col.fg);
+    if (hover === n) { circle(n.x, n.y, r + 6); g.strokeStyle = col.ac; g.lineWidth = 2.5; g.stroke(); }
+    if (n.down > .6) { circle(n.x, n.y, r + 7 + pulse * 4); g.setLineDash([6, 6]); g.strokeStyle = col.ac; g.lineWidth = 3; g.stroke(); g.setLineDash([]); }
+    if (!bare && !small && about === n && clock < aboutT) { for (const o of [0, .5]) { const q = still.matches ? .4 : (clock * .9 + o) % 1; circle(n.x, n.y, r + 6 + q * 26); g.strokeStyle = col.ac; g.globalAlpha = 1 - q; g.lineWidth = 3.5; g.stroke(); } g.globalAlpha = dim; }
+    if (hitNow?.has(n)) { circle(n.x, n.y, r + 7 / view); g.strokeStyle = col.ac; g.lineWidth = 3 / view; g.stroke(); }
+    if (small) {                                   // zoomed out: only the machines that matter right now get a label
+      if (hitNow?.has(n) && n.kind !== 'users') { const to = hitNow.get(n), t = to === undefined ? pc(n.b || 0) : `${pc(n.b || 0)} → ${pc(to)}`; g.font = `600 ${14 / view}px Geist, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top'; const h = g.measureText(t).width / 2 + 4, x = clamp(n.x, h, Math.max(h, W - h)); g.lineWidth = 6 / view; g.lineJoin = 'round'; g.strokeStyle = col.bg; g.strokeText(t, x, n.y + R + 9 / view); g.fillStyle = col.ac; g.fillText(t, x, n.y + R + 9 / view); }
+      g.globalAlpha = 1; continue;
+    }
+    if (bare) continue;
+    if (canPlug(n) && !wiring && !!missing(n).length) { const p = plug(n), on = over === n, target = sel && n !== sel && fits(n, sel) && !linked(n, sel), hot = on || target || (!G.on ? n === (linked(G.nodes[0], G.nodes[1]) ? G.nodes[1] : G.nodes[0]) : n.need), q = PR() * (on ? 1.18 : target ? 1 + pulse * .22 : 1), a = q * .46; circle(p.x, p.y, q); g.fillStyle = hot ? col.ac : col.bg; g.fill(); g.lineWidth = hot ? 2.5 : 1.75; g.strokeStyle = hot ? col.bg : col.muted; g.stroke(); g.strokeStyle = hot ? col.bg : col.fg; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x - a, p.y); g.lineTo(p.x + a, p.y); g.moveTo(p.x, p.y - a); g.lineTo(p.x, p.y + a); g.stroke(); }
+    g.textAlign = 'center'; g.textBaseline = 'top'; const wants = G.on && !drag?.moved ? missing(n) : [], alert = n.boost && clock - n.boost < 2.8 && n.down <= .6 ? 'Faster now' : n.down > .6 ? 'Tap to restart' : n.warn > 0 ? 'Going viral…' : n.viral > 0 ? (R < 26 ? 'Viral!' : `Viral: ${crowd(n)}`) : ''; if (wants.length) n.need = `Connect to ${wants.map(k => k === 'users' ? 'users' : 'a ' + low({ kind: k })).join(' and ')}`; else n.need = ''; const x0 = 0; g.font = `${alert ? 600 : 500} ${R < 26 ? 12 : 13}px Geist, sans-serif`; const s = alert || (users ? crowd(n) : title(n) + (n.rate > 1 ? ` (${Math.round(n.rate * 10) / 10}× power)` : '')); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = col.bg; const fitX = t => { const h = g.measureText(t).width / 2 + 6; return clamp(n.x, h, Math.max(h, W - h)); }; g.strokeText(s, fitX(s), n.y + R + 8); g.fillStyle = alert || (!users && n.kind !== 'queue' && n.b > .85) ? col.ac : col.muted; g.fillText(s, fitX(s), n.y + R + 8);
+    n.line = (n.line || 0) + (n.q.length - (n.line || 0)) * .12; const b = users || n.kind === 'queue' || n.kind === 'lb' || alert ? 0 : n.b || 0, line = n.line > 3.5 || (n.kind === 'queue' && n.line > .6) ? `${Math.round(n.line)} waiting` : '';
+    n.mood = b > 1.02 ? 3 : b > .85 ? (n.mood === 3 && b > .97 ? 3 : 2) : b > (n.mood ? .6 : .66) ? 1 : 0; const w = n.need || [['', 'Busy', 'Almost at its limit', 'Overloaded'][n.mood], line].filter(Boolean).join(', '); if (w) { g.font = `600 ${R < 26 ? 12 : 13}px Geist, sans-serif`; g.strokeText(w, fitX(w), n.y + R + 24); g.fillStyle = n.need || n.mood > 1 || n.line > capOf(n) * .6 ? col.ac : col.fg; g.fillText(w, fitX(w), n.y + R + 24); }
+  }
+  for (const p of G.pops) { const k = p.t / .7; circle(p.x, p.y, R + 4 + k * (p.k === 'drop' ? 34 : 9)); g.globalAlpha = (1 - k) * (p.k === 'drop' ? .9 : .15); g.strokeStyle = p.k === 'read' ? col.fg : col.ac; g.lineWidth = p.k === 'drop' ? 4 : 2; g.stroke(); g.globalAlpha = 1; }
+  if (picked) { const m = picked.touch || mid(picked); circle(m.x, m.y, 14); g.fillStyle = '#d2382a'; g.fill(); g.strokeStyle = col.bg; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.8; g.lineCap = 'round'; g.beginPath(); g.moveTo(m.x - 4.5, m.y - 4.5); g.lineTo(m.x + 4.5, m.y + 4.5); g.moveTo(m.x + 4.5, m.y - 4.5); g.lineTo(m.x - 4.5, m.y + 4.5); g.stroke(); }
+  if (!G.on && !drag?.moved) {                     // the first lesson is a moving dot, not a paragraph
+    const [u, s, d] = G.nodes, a = linked(u, s) ? s : u, b = a === u ? s : d, k = still.matches ? .5 : ease(clamp((clock % 1.9) / 1.3)); g.setLineDash([2, 11]); g.strokeStyle = col.ac; g.lineWidth = 4; g.lineCap = 'round'; const f = plug(a), fd = Math.hypot(b.x - f.x, b.y - f.y) || 1, ux = (b.x - f.x) / fd, uy = (b.y - f.y) / fd; f.x += ux * 20; f.y += uy * 20; const ex = b.x - ux * (R + 9), ey = b.y - uy * (R + 9); g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]); circle(f.x + (ex - f.x) * k, f.y + (ey - f.y) * k, 13); g.fillStyle = col.ac; g.globalAlpha = .9; g.fill(); g.globalAlpha = 1;
+  }
+  g.restore();
+}
+const ease = t => t * t * (3 - 2 * t);
+
+/* ---------- the panel, the cards, the ending ---------- */
+let sayT = 0, sayPri = 0, sayUntil = 0, paused = false, choosing = false, shown = {};
+let about = null, aboutT = 0;
+function say(s, long, n, pri = 0) { if (!s || (pri < sayPri && clock < sayUntil && !long)) return; sayPri = pri; sayUntil = clock + (long ? 1e9 : 5); about = n || null; aboutT = clock + 5; $('say').textContent = s; $('say').classList.add('on'); sayT = long ? 1e9 : 5; }
+const mmss = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
+let goal = 0, goalKind = 'target', passed = false, speed = 1, warned = 0;
+function chase() {                                 // a time to beat, right next to the clock
+  if (!G.on || G.over) return; if (goal && !passed && G.t > goal) { passed = true; sound('level'); say(goalKind === 'rival' ? `You beat ${mmss(goal)}. Keep going.` : goalKind === 'target' ? `${mmss(goal)} up. Now see how long you can last.` : `New best. You passed ${mmss(goal)}.`, 0, null, 1); }
+  for (const m of [60, 120, 180, 240, 300, 360, 420, 480, 540, 600]) if (G.t >= m && !G.marks['t' + m]) { G.marks['t' + m] = 1; if (m > 60 || goalKind !== 'target') say(`${mmss(m)} up. Traffic keeps growing.`, 0, null, 1); }
+  for (const m of [1000, 5000, 10000, 20000]) if (G.served >= m && !G.marks['s' + m]) { G.marks['s' + m] = 1; say(`${m.toLocaleString('en')} requests served.`, 0, null, 1); }
+  if (G.budget <= 40 && clock > warned) { warned = clock + 16; say('Health is low. Fix the machine with the longest line first.', 0, G.nodes.filter(n => n.kind !== 'users').sort((a, b) => b.q.length - a.q.length)[0], 2); sound('crash'); }
+}
+function hud() {
+  chase(); put('goal', passed ? (goalKind === 'target' ? 'past 3:00' : 'New best') : goalKind === 'target' ? `reach ${mmss(goal)}` : `to beat ${mmss(goal)}`); $('goal').classList.toggle('won', passed); $('board').classList.toggle('danger', G.on && !G.over && G.budget <= 40); $('bar').parentElement.parentElement.classList.toggle('hit', G.bruise > .5);
+  put('time', mmss(G.t)); put('served', G.served.toLocaleString('en')); put('left', String(Math.max(0, Math.ceil(G.budget))));
+  const w = Math.max(0, G.budget) / BUDGET * 100; $('bar').style.width = w + '%'; $('bar').parentElement.setAttribute('aria-valuenow', String(Math.round(w))); $('bar').parentElement.classList.toggle('low', w < 35); $('next').style.transform = `scaleX(${G.on ? 1 - clamp((G.nextPick - G.t) / (G.round ? EVERY : FIRST)) : 0})`;
+  const wait = Math.max(0, Math.ceil(G.nextPick - G.t)); put('nx', G.on && !G.over ? `Next improvement in ${wait}s` : ''); $('tidy').hidden = !G.nodes.some(n => n.pin); const left = Math.max(0, Math.ceil((G.pickExpiry || 0) - G.t)); put('improve', `Improve (${G.picks || 0})${G.picks && left <= 15 ? ` · ${left}s` : ''}`); $('improve').hidden = !G.picks || G.over;
+}
+const fullest = kind => G.nodes.filter(n => n.kind !== 'users' && (!kind || n.kind === kind)).sort((a, b) => b.hot - a.hot)[0], pc = v => Math.round(v * 100) + '%', low = n => title(n).toLowerCase();
+let nagT = 0, nth = 0, done = '';
+function offer() { if (!G.picks) G.pickExpiry = G.t + PICK_TTL; G.picks = (G.picks || 0) + 1; G.bankSaid = 0; sound('new'); if (G.picks === 1 && G.round === 0) say('You earned an improvement. Press Improve and choose one. It expires in 50 seconds.'); }
+function nag(dt) {                                 // speak up only when something really is struggling
+  nagT -= dt; const n = busiest(), was = $('improve').classList.contains('hot'); G.hotT = Math.max(0, (G.hotT || 0) - dt); const bad = G.picks > 0 && (n.b > .85 || (was && (n.b > .72 || G.hotT > 0))); if (bad && !was) G.hotT = 4; $('improve').classList.toggle('hot', bad);     // on above 85%, off only below 72% and after 4 s: no flicker
+  if (bad && nagT <= 0) { nagT = 14; say(`${your(n)} is ${n.b > 1 ? 'overloaded' : 'almost at its limit'}. Press Improve.`, 0, n, 2); }
+}
+function expect(k, x) {                            // count a fix right away, so the next choice starts from the new numbers
+  if (x && k === 'lb') { const l = G.nodes.filter(n => n.kind === 'server'), a = f => l.reduce((t, n) => t + (n[f] || 0), 0) / l.length, r = a('rr'), w = a('wr'); for (const n of l) { n.rr = r; n.wr = w; n.b = busy(n); } return; }
+  if (!x || !['cdn', 'memory', 'cache', 'replica', 'server', 'db'].includes(k)) return;
+  for (const n of G.nodes) if (n.kind === x.n.kind) { const w = (n.wr || 0) * cost(n, { w: true }), r = (n.rr || 0) * cost(n, { w: false }), f = clamp(x.to / (x.from || 1)); if (k === 'server' || k === 'db') { n.rr *= f; n.wr *= f; } else if (r) n.rr *= n === x.n ? clamp((x.to - w) / r) : k === 'memory' ? .66 : k === 'cdn' ? .67 : 1; n.b = busy(n); }
+}
+function settle() {                                // new machines walk in by themselves; connecting them is the game
+  const names = G.stock.map(k => KIND[k].name.toLowerCase()); if (!names.length) return false; for (const k of G.stock.splice(0)) { const n = add(k, W * (.44 + .05 * (G.nodes.length % 3)), H * (.42 + .05 * (G.nodes.length % 2)), 1); n.hurt = 0; }
+  if (names.includes('load balancer')) say('The load balancer connected all your users and servers.', 0, G.nodes.find(n => n.kind === 'lb')); else say(names.length > 1 ? 'Your new machines are here. Connect them.' : names[0] === 'server' && many('lb') ? `${title(G.nodes[G.nodes.length - 1])} is on the load balancer. Connect it to a database.` : names[0] === 'server' ? `${title(G.nodes[G.nodes.length - 1])} is here. Give it some users: a group can use two servers.` : `${title(G.nodes[G.nodes.length - 1])} is here. Connect it.`, 0, G.nodes[G.nodes.length - 1]); return true;
+}
+const gainOf = k => { const top = busiest(), x = effect(k); return x && x.n.kind === top.kind ? Math.max(0, x.from - x.to) : 0; };
+const lineOf = k => { const x = effect(k); return x ? `${title(x.n)}: ${pc(x.from)} → ${pc(x.to)}` : k === 'buffer' ? 'Buys time' : k === 'limit' ? 'Only when viral' : k === 'heal' ? 'Restarts crashes' : 'Buys time'; };
+function openPick() {
+  if (G.over || choosing || helping || !G.picks) return; choosing = true; drag = null; const soft = G.round < SOFT_ROUNDS, first = G.round === SOFT_ROUNDS; $('pTitle').textContent = ['', 'Level 1: tune the software', 'Level 2: add machines', 'Level 3: scale out'][level()];
+  $('pText').textContent = soft ? `No new machines yet. Make the ones you have faster. ${SOFT_ROUNDS - G.round === 1 ? 'Hardware comes next.' : ''}` : first ? 'You’ve tuned what you could. Now you can buy your way out too.' : 'Software or hardware. It’s up to you.';
+  const top = busiest(), v = busy(top), rd = (top.rr || 0) * cost(top, { w: false }), reads = v ? rd / (rd + (top.wr || 0) * cost(top, { w: true })) : 0;
+  $('pNow').textContent = v < .05 ? 'Nothing is busy yet, so you can save this for later.' : v > 1 ? `${your(top)} is overloaded. It needs ${pc(v)} of the capacity it has.` : `Your busiest machine is ${many(top.kind) > 1 ? title(top) : 'the ' + low(top)}. It’s busy ${pc(v)} of the time.`; $('pNow').className = v > .85 ? 'hot' : '';
+  $('pMix').textContent = v < .05 ? '' : (top.kind === 'db' ? `${reads > .6 ? 'Most of its work is reads' : reads < .4 ? 'Most of its work is writes' : 'Its work is about half reads, half writes'} (${pc(reads)} reads). ` : top.kind === 'server' ? 'Every request goes through a server first. ' : '') + (v > 1 ? 'Requests are waiting in line. When the line is full, they’re dropped.' : v < .6 ? 'There’s still room, so you can save this for later.' : 'It’s getting close.');
+  $('cards').replaceChildren(...current().map(k => { const c = CARDS[k], b = document.createElement('button'); b.type = 'button'; const i = document.createElement('small'), s = document.createElement('strong'), d = document.createElement('span'); i.textContent = c.out ? 'Scale out' : c.soft ? 'Software' : 'Hardware'; s.textContent = c.t; d.textContent = c.d; const h = document.createElement('em'), x = effect(k), line = (t, a, z) => { const q = document.createElement('b'); q.textContent = `${title(t)}: ${pc(a)} → ${pc(z)} busy`; if (a > .85 && z < a * .97) q.className = 'hot'; h.append(q); };
+    if (x) { line(x.n, x.from, x.to); if (x.n.kind === 'server' && x.from > 1) { const w = worst('db'), a = busy(w), z = a * x.from / Math.max(1, x.to); if (z > .6) { const q = document.createElement('b'); q.className = 'warn'; q.textContent = `But more requests will then reach ${many('db') > 1 ? title(w) : 'the database'}: ${pc(a)} → ${pc(z)} busy`; h.append(q); } } else if (x.n !== top && v > .6) { const q = document.createElement('b'); q.textContent = `Doesn’t help ${many(top.kind) > 1 ? title(top) : 'the ' + low(top)}, still ${pc(v)} busy`; h.append(q); } if (!c.soft && !c.tune && k !== 'big' && k !== 'lb') { const q = document.createElement('b'); q.textContent = 'After you connect it'; h.append(q); } }
+    else { const q = document.createElement('b'); q.textContent = k === 'heal' ? 'Saves you when several things go wrong at once.' : k === 'buffer' ? 'Buys time and health. Nothing gets faster.' : k === 'limit' ? 'Only helps when a group goes viral.' : 'Buys time during bursts of writes.'; h.append(q); }
+    const who = document.createElement('u'); who.textContent = WHO[k](); b.append(i, s, who, d, h); b.onpointerenter = e => { if (e.pointerType === 'mouse') look = k; }; b.onpointerleave = e => { if (e.pointerType === 'mouse') look = null; }; b.onfocus = () => { if (b.matches(':focus-visible')) look = k; }; b.onclick = e => { if (e.pointerType === 'touch' && look !== k) { look = k; for (const o of $('cards').children) o.classList.toggle('sel', o === b); return; } look = null; const mine = touches(k); G.picks--; G.pickExpiry = G.t + PICK_TTL; G.offer = null; nagT = 6; const x2 = effect(k); choose(k); expect(k, x2); for (const n of G.nodes) if (n.kind !== 'users') n.b = busy(n); if (c.soft || c.tune || k === 'big') for (const [n, to] of mine) if (to !== undefined) n.boost = clock; sound('fix'); nth++; if (G.picks > 0) { choosing = false; done = `${c.t}: done.${c.soft || c.tune || k === 'lb' ? '' : k === 'big' ? '' : ' You’ll connect it after this.'}`; return openPick(); } $('pick').hidden = true; choosing = false; nth = 0; done = ''; if (G.round === SOFT_ROUNDS && !G.said2) { G.said2 = 1; sound('level'); if (!settle()) say('Level 2. You can add machines now.'); } else if (!settle()) say(c.soft || c.tune ? `${c.t}: done.` : k === 'big' ? `${title(mine[0][0])} is 60% faster.` : ''); }; return b; }));
+  const all = nth + G.picks, ord = ['first', 'second', 'third', 'fourth', 'fifth'][nth] || 'next'; $('pCount').textContent = all > 1 ? (nth ? `${done} Now choose your ${ord}.` : `You have ${all} improvements. Choose your first.`) : ''; $('later').textContent = G.picks > 1 ? `Save all ${G.picks} for later` : nth ? 'Save the last one for later' : 'Save it for later';
+  const gu = G.gaveUp; $('swap').hidden = !!gu; $('swapNote').hidden = !!gu; $('swapped').hidden = !gu; $('swap').textContent = 'Swap these three';
+  $('swapNote').textContent = v > .5 ? `One swap. The new three might not help ${many(top.kind) > 1 ? title(top) : 'the ' + low(top)}.` : 'One swap. You can’t get these back.';
+  if (gu) { const now = Math.max(0, ...current().map(gainOf)), was = Math.max(...gu.map(o => o.g)), best = gu.find(o => o.g === was), vd = $('verdict');
+    $('lost').replaceChildren(...gu.map(o => { const li = document.createElement('li'), a = document.createElement('s'), b = document.createElement('span'); a.textContent = o.t; b.textContent = o.line; li.append(a, b); return li; }));
+    vd.textContent = was < .03 && now < .03 ? 'Neither set helps your busiest machine much.' : now > was + .04 ? 'Good swap. You got a stronger option than before.' : now < was - .04 ? `Bad swap. ${best.t} was the strongest option.` : 'About as good as the three you gave up.'; vd.className = now < was - .04 ? 'bad' : now > was + .04 ? 'good' : ''; }
+  look = null; $('pick').hidden = false; $('pick').scrollTop = 0; $('cards').querySelector('button')?.focus({ preventScroll: true });
+}
+function end() {
+  G.over = true; drag = picked = null; sound('crash'); const [k, n] = Object.entries(G.lost).sort((a, b) => b[1] - a[1])[0], pct = Math.round(n / G.drops * 100), time = mmss(G.t); let best = 0; try { best = +localStorage.getItem(bestKey()) || 0; if (G.t > best) localStorage.setItem(bestKey(), G.t); } catch { }
+  const why = { users: 'The crowd got too big, and some requests never found a way in.', server: 'Your servers were the bottleneck.', db: 'Your database was the bottleneck.', cache: 'Your cache was the bottleneck.', queue: 'Your queue was the bottleneck.', replica: 'Your read replica was the bottleneck.' }[k];
+  const fix = { users: 'Give busy users a second cable to another server.', server: !G.tune.pool ? 'Next time, reuse connections early.' : 'Next time, add a server sooner and share the users between them.', db: !G.tune.index ? 'Next time, add an index early.' : !G.nodes.some(n => n.kind === 'cache') ? 'Next time, put a cache in front of it.' : 'Next time, add a read replica or a second database.', cache: 'Next time, connect the cache to a database, so misses have somewhere to go.', queue: 'Next time, batch the writes so the queue can drain.', replica: 'Next time, spread the reads with a cache.' }[k];
+  $('eTitle').textContent = `You stayed up ${time}`; const peak = Math.round(Math.max(...G.hist.map(p => p[1])));
+  const sev = G.nodes.some(n => n.who?.name === 'Hacker News') && G.t > 180 ? 'the Hacker News thread turned' : G.t < 120 ? 'someone sent you a screenshot' : G.t < 240 ? 'a recruiter saw a blank page' : 'the group chat noticed';
+  $('eIncident').textContent = `Incident ${todayKey().slice(5).replace('-', '')}-${1000 + runSeed % 9000} · Severity: ${sev}`;
+  $('eWhy').textContent = `${why} ${pct}% of the dropped requests were lost there. Action item: ${fix.replace('Next time, ', '')} Your traffic peaked at ${peak} requests per second.`;
+  const m = G.nodes.filter(n => n.kind !== 'users').length; $('eServed').textContent = G.served.toLocaleString('en'); $('eTuned').textContent = Object.keys(G.tune).length; $('eMach').textContent = m; $('eBest').textContent = G.t > best ? (best ? 'New best' : time) : mmss(best);
+  if (best && G.t < best && best - G.t <= 30) $('eWhy').textContent += ` Only ${Math.ceil(best - G.t)} seconds from your best.`;
+  if (rival && goalKind === 'rival') $('eWhy').textContent = (G.t >= rival ? `You beat the ${mmss(rival)} you were challenged with, on the same traffic. ` : `The time to beat was ${mmss(rival)}, on the same traffic. `) + $('eWhy').textContent;
+  $('manual').hidden = true; $('sharebtn').hidden = !(matchMedia('(pointer: coarse)').matches && navigator.share); const fell = { users: 'the crowd got too big', server: 'the servers gave out', db: 'the database gave out', cache: 'the cache gave out', queue: 'the queue overflowed', replica: 'the read replica gave out' }[k]; $('share').value = `${daily ? "Today's run: I" : 'I'} kept the site up for ${time} before ${fell}. Severity: ${sev}.`; $('again').textContent = G.t >= best ? 'Beat your new best' : `Try to beat ${mmss(best)}`; setTimeout(() => { picture2(`Then ${fell}.`); $('end').hidden = false; review(); $('end').focus({ preventScroll: true }); }, 900);
+}
+/* what happened: health, traffic and the few moments that mattered */
+function review() {
+  const box = $('review'), w = box.clientWidth, T = G.t, H0 = G.hist, L = 42, rt = w - 12; if (!w) return; const X = t => L + t / T * (rt - L), top = Math.max(10, Math.ceil(Math.max(...H0.map(p => p[1])) / 10) * 10), Y = v => 98 - v / 100 * 78, Z = v => 226 - v / top * 84, pts = [...H0.filter(p => p[0] < T - .5), [T, H0[H0.length - 1][1], 0]];
+  let fall = 0; for (const p of pts) if (p[2] >= 90) fall = p[0]; const late = e => e[0] >= fall - 6;
+  const score = e => (e[2] ? 3 : ['lb', 'server', 'db', 'cache', 'replica', 'cdn', 'shard', 'queue'].includes(e[3]) ? 2 : 1) + (late(e) ? 2 : 0) + e[0] / T * .5, pool = [...G.ev].filter(e => e[0] < T - 1), ev = pool.sort((a, b) => score(b) - score(a)).slice(0, 4); const early = pool.filter(e => e[0] < T * .55 && !ev.includes(e)).sort((a, b) => score(b) - score(a))[0]; if (early && ev.every(e => e[0] > T * .7)) ev[ev.length - 1] = early; ev.push([T, 'Site down', 1]); ev.sort((a, b) => a[0] - b[0]);
+  const line = f => pts.map(p => `${X(p[0]).toFixed(1)} ${f(p).toFixed(1)}`).join('L'), base = (y, t) => `<line class="rl" x1="${L}" x2="${rt}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${t}</text>`; let row = [-99, -99], s = `<text class="rt" x="0" y="8">Health</text><text class="rt" x="0" y="130">Requests per second</text>${base(Y(100), 100)}${base(Y(0), 0)}${base(Z(top), top)}${base(Z(0), 0)}<rect class="rf" x="${X(fall)}" y="20" width="${X(T) - X(fall)}" height="78"/><rect class="rf" x="${X(fall)}" y="142" width="${X(T) - X(fall)}" height="84"/>`;
+  s += ev.map(e => `<path class="rv" d="M${X(e[0])} 20V98M${X(e[0])} 142V232"/>`).join('') + `<path class="ra" d="M${X(0)} ${Z(0)}L${line(p => Z(p[1]))}L${X(T)} ${Z(0)}Z"/><path class="rr" d="M${line(p => Z(p[1]))}"/><path class="rh" d="M${line(p => Y(p[2]))}"/>`;
+  s += ev.map((e, i) => { const x = X(e[0]), k = x - row[0] > 21 ? 0 : x - row[1] > 21 ? 1 : 2; row[k] = x; return `<circle class="${e[2] ? 'rb' : 'rg'}" cx="${x}" cy="${242 + k * 21}" r="9.5"/><text class="rn" x="${x}" y="${246 + k * 21}" text-anchor="middle">${i + 1}</text>`; }).join('') + '<line id="rx" class="rx" y1="20" y2="226" visibility="hidden"/>';
+  const say1 = fall < 4 ? 'Health fell from the start.' : `Health was fine until ${mmss(fall)}.`; $('rSay').textContent = say1; $('rList').innerHTML = ev.map((e, i) => `<li><b class="${e[2] ? 'bad' : ''}">${i + 1}</b><span>${mmss(e[0])}</span>${e[1]}</li>`).join('');
+  const tall = 256 + (row[2] > 0 ? 42 : row[1] > 0 ? 21 : 0); box.innerHTML = `<svg width="${w}" height="${tall}" viewBox="0 0 ${w} ${tall}" role="img" aria-label="${say1} Traffic peaked at ${Math.round(Math.max(...H0.map(p => p[1])))} requests per second. The site went down at ${mmss(T)}.">${s}</svg>`;
+  const rx = box.querySelector('#rx'); box.onpointermove = e => { const t = clamp((e.clientX - box.getBoundingClientRect().left - L) / (rt - L)) * T, p = pts.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); rx.setAttribute('x1', X(p[0])); rx.setAttribute('x2', X(p[0])); rx.setAttribute('visibility', 'visible'); $('rSay').textContent = `${mmss(p[0])}: health ${Math.round(p[2])}, ${Math.round(p[1])} requests per second`; };
+  box.onpointerleave = () => { rx.setAttribute('visibility', 'hidden'); $('rSay').textContent = say1; };
+}
+function restart(mode, seedArg) {
+  if (mode === 'daily') { daily = true; runSeed = dailySeed(); }
+  else if (mode === 'seed') { daily = false; runSeed = seedArg >>> 0; }
+  else if (mode === 'random' || !runSeed) { daily = false; runSeed = (Math.random() * 4294967296) >>> 0; }
+  seedRng(runSeed); fresh(); tapNode = keyboardNode = null;
+  let was = 0; try { was = +localStorage.getItem(bestKey()) || 0; } catch { }
+  goalKind = rival && mode !== 'daily' && mode !== 'random' ? 'rival' : was ? 'best' : 'target';
+  goal = Math.floor(goalKind === 'rival' ? rival : was || 180);
+  passed = false; warned = 0; $('end').hidden = $('pick').hidden = true; choosing = paused = false; nth = 0; done = ''; tidied = ''; shown = {}; drag = picked = null; $('pause').textContent = 'Pause';
+  say(daily ? `Today's run. Same traffic for everyone. Connect the first visitors to the server: drag the +, or tap one, then the other.` : 'Connect the first visitors to the server. Drag the +, or tap one, then the other.', 1);
+}
+
+/* ---------- a picture to post: 1200 x 630, the shape X and LinkedIn show in full ---------- */
+let shot = null;
+function picture2(why, card) {
+  const c = document.createElement('canvas'), keep = g, u = 2, w = 1200, h = 630; c.width = w * u; c.height = h * u; g = c.getContext('2d'); g.setTransform(u, 0, 0, u, 0, 0); g.fillStyle = col.bg; g.fillRect(0, 0, w, h);
+  const xs = G.nodes.map(n => n.x), ys = G.nodes.map(n => n.y), m = R * 1.7, x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, y0 = Math.min(...ys) - m, y1 = Math.max(...ys) + m, bx = 500, by = 40, bw = 660, bh = 550, k = Math.min(bw / (x1 - x0), bh / (y1 - y0), 1.7);
+  const wide = W, high = H, pops = G.pops; g.save(); g.translate(bx + (bw - (x1 - x0) * k) / 2 - x0 * k, by + (bh - (y1 - y0) * k) / 2 - y0 * k); g.scale(k, k); bare = true; G.pops = []; const clear = g.clearRect; g.clearRect = () => { }; for (const n of G.nodes) n.hurt = 0; draw(); g.clearRect = clear; bare = false; G.pops = pops; g.restore();
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const t = (s, x, y, f, c) => { g.font = f; g.fillStyle = c; g.fillText(s, x, y); }, F = 'Geist, sans-serif';
+  t(card?.top || 'I kept the site up for', 60, 150, `500 32px ${F}`, col.muted); g.letterSpacing = '-6px'; t(card ? card.time : mmss(G.t), 52, 298, `500 ${card?.size || 164}px ${F}`, col.fg); g.letterSpacing = '0px'; t(why, 60, 362, `600 32px ${F}`, col.ac);
+  const ma = G.nodes.filter(n => n.kind !== 'users').length, s = Object.keys(G.tune).length; [`${G.served.toLocaleString('en')} requests served`, `${ma} machine${ma === 1 ? '' : 's'}, ${s} software fix${s === 1 ? '' : 'es'}`].forEach((x, i) => !card && t(x, 60, 424 + i * 40, `400 27px ${F}`, col.muted));
+  t('Stay up', 60, 572, `600 26px ${F}`, col.fg); g.font = `600 26px ${F}`; t('abdoaly.com/stay-up', 60 + g.measureText('Stay up').width + 16, 572, `400 22px "Geist Mono", monospace`, col.muted); g = keep; shot = c; $('shot').src = c.toDataURL('image/png'); file = null; blob().then(b => file = new File([b], 'stay-up.png', { type: 'image/png' })); $('toX').href = `https://x.com/intent/post?text=${encodeURIComponent(post())}&url=${encodeURIComponent(scoreLink())}`; $('toIn').href = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(post() + ' ' + scoreLink())}`;
+}
+const HOME = 'https://abdoaly.com/stay-up/', step10 = () => clamp(Math.floor(G.t / 10) * 10, 30, 720), scoreLink = () => `${HOME}${mmss(step10()).replace(':', '-')}/#beat=${Math.floor(G.t)}&seed=${runSeed}`, rival = +(location.hash.match(/beat=(\d{1,5})/) || [])[1] || 0, rivalSeed = +(location.hash.match(/seed=(\d{1,10})/) || [])[1] || 0;
+let runSeed = 0, daily = false;
+function seedRng(seed) { let a = seed >>> 0 || 1; rnd = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dailySeed = () => { let h = 2166136261; for (const c of todayKey()) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const bestKey = () => daily ? 'stay-up-daily-' + todayKey() : 'stay-up-best';
+const post = () => `${$('share').value} Can you beat it?`;
+async function copyText(s) {                       // the modern way, then the old way for browsers that refuse it
+  try { await navigator.clipboard.writeText(s); return true; } catch { }
+  const t = document.createElement('textarea'); t.value = s; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; $('end').append(t); t.focus(); t.select(); t.setSelectionRange(0, s.length); let ok = false; try { ok = document.execCommand('copy'); } catch { } t.remove(); return ok;
+}
+let file = null;
+async function share() {
+  const full = { text: post(), url: scoreLink(), files: file ? [file] : [] };
+  if (navigator.share) try { await navigator.share(file && navigator.canShare?.(full) ? full : { text: post(), url: scoreLink() }); return; } catch (e) { if (e.name === 'AbortError') return; }
+}
+const blob = () => new Promise(r => shot.toBlob(r, 'image/png'));
+function save() { const a = document.createElement('a'); a.href = shot.toDataURL('image/png'); a.download = `stay-up-${mmss(G.t).replace(':', '-')}.png`; document.body.append(a); a.click(); a.remove(); }
+const flash = (b, s) => { const t = b.querySelector('span'), was = b.dataset.t ??= t.textContent; t.textContent = s; setTimeout(() => t.textContent = was, 2600); };
+
+/* ---------- hands ---------- */
+const where = e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
+cv.onpointerdown = e => {
+  where(e); wakeSound(); if (G.over || choosing || helping) return; cv.setPointerCapture(e.pointerId);
+  if (picked) { const m = picked.touch || mid(picked), l = picked; if (Math.hypot(m.x - mouse.x, m.y - mouse.y) < 26) { picked = null; cut(l); sound('link'); return; } picked = null; }
+  const w = plugAt(mouse.x, mouse.y, e.pointerType === 'mouse' ? 4 : 12), n = w || at(mouse.x, mouse.y, 10); if (n) { if (tap(n)) return; drag = { wire: !!w, n, x: mouse.x, y: mouse.y, ox: n.x, oy: n.y, moved: false }; } else if (picked = wireAt(mouse.x, mouse.y)) { picked.touch = null; if (e.pointerType === 'mouse') { const l = picked; picked = null; cut(l); sound('link'); } }
+};
+addEventListener('pointermove', e => { where(e); if (drag && !drag.moved && Math.hypot(mouse.x - drag.x, mouse.y - drag.y) > 9) drag.moved = true; const w = !drag && plugAt(mouse.x, mouse.y, 4), n = drag ? null : w || at(mouse.x, mouse.y); cv.style.cursor = drag ? drag.wire ? 'crosshair' : 'grabbing' : w ? 'crosshair' : n ? 'grab' : ''; if (e.pointerType === 'mouse' && !drag) { const l = !n && e.target === cv && !choosing && !helping && !G.over ? wireAt(mouse.x, mouse.y) : null; picked = l; if (l) { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, k = clamp(((mouse.x - l.a.x) * dx + (mouse.y - l.a.y) * dy) / (dx * dx + dy * dy)); l.touch = { x: l.a.x + dx * k, y: l.a.y + dy * k }; cv.style.cursor = 'pointer'; } } });
+addEventListener('pointerup', e => {
+  where(e);
+  if (!drag) return; const d = drag; drag = null;
+  if (!d.wire) {
+    if (!d.moved) { if (tapNode && tapNode !== d.n) { const from = tapNode; tapNode = null; if (connect(from, d.n)) { sound('link'); learn(); say(`Connected ${title(from)} to ${title(d.n)}.`); } else say('Those machines can’t connect. Drag from the + to make a cable.'); } else { tapNode = d.n; say(`Selected ${d.n.who?.name || title(d.n)}. Tap another machine to connect, or drag the + to connect.`, 0, d.n); } return; } tapNode = null; if (e.type === 'pointerup' && mouse.x > 0 && mouse.y > 0 && mouse.x < W && mouse.y < H) { const on = at(d.n.x, d.n.y, 0, d.n); moveTo(d.n, d.n.x, d.n.y); if (on && !linked(on, d.n) && fits(on, d.n)) say('To connect two machines, drag from the + instead.', 0, d.n); } else { d.n.x = d.ox; d.n.y = d.oy; } return;
+  }
+  const n = d.moved && at(mouse.x, mouse.y, 24, d.n); if (!n) { if (!d.moved) say('Drag the + onto another machine to connect them. Click a machine, then click another to connect without dragging.', 0, d.n); return; }
+  if (connect(d.n, n)) { sound('link'); learn(); } else if (!linked(d.n, n)) say(d.n.kind === 'users' || n.kind === 'users' ? 'Users can only connect to a server or a load balancer.' : `A ${low(d.n)} can’t use a ${low(n)}.`);
+});
+addEventListener('pointercancel', () => { if (drag?.moved && !drag.wire) { drag.n.x = drag.ox; drag.n.y = drag.oy; } drag = null; });
+let keyboardNode = null;
+let tapNode = null;
+function learn() { if (G.on) return; const [u, s, d] = G.nodes, a = linked(u, s), b = linked(s, d); if (a && b) { G.on = true; say('Circles read. Squares write. Watch the rings: they show how busy each machine is.'); sayT = 8; } else if (a) say('Now connect the server to the database. Drag the +, or tap one, then the other.', 1); else say('Connect the first visitors to the server. Drag the +, or tap one, then the other.', 1); }
+const togglePause = v => { paused = v ?? !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; if (paused && G.on) say('Paused. You can still connect and move things.'); };
+$('pause').onclick = () => togglePause(); $('fast').onclick = () => { speed = speed >= 4 ? 1 : speed * 2; $('fast').setAttribute('aria-pressed', String(speed > 1)); $('fast').textContent = `Speed ${speed}×`; }; $('tidy').onclick = () => { tidyUp(); say('Tidied up.'); }; $('improve').onclick = openPick; $('later').onclick = () => { look = null; $('pick').hidden = true; choosing = false; nth = 0; done = ''; settle(); nagT = 10; }; $('swap').onclick = () => { const was = current().map(k => ({ t: CARDS[k].t, line: lineOf(k), g: gainOf(k) })); if (!swap()) return; G.gaveUp = was; sound('link'); choosing = false; openPick(); $('cards').classList.remove('new'); void $('cards').offsetWidth; $('cards').classList.add('new'); }; const muteLabel = () => { $('mute').textContent = quiet ? 'Sound: off' : 'Sound: on'; $('mute').setAttribute('aria-pressed', String(!quiet)); }; muteLabel(); $('mute').onclick = () => { wakeSound(); quiet = !quiet; try { localStorage.setItem('stay-up-sound', quiet ? 'off' : 'on'); } catch { } muteLabel(); if (!quiet) sound('new'); }; $('again').onclick = () => restart(daily ? 'daily' : 'random'); $('restartBtn').onclick = () => { restart(daily ? 'daily' : 'random'); help(false); }; $('daily').onclick = () => { wakeSound(); restart('daily'); help(false); };
+addEventListener('keydown', e => { if (e.key === 'i') openPick(); if (e.key === 'f') $('fast').click(); if (e.key === 'Escape') { if (choosing) $('later').click(); else if (helping) help(false); drag = picked = tapNode = keyboardNode = null; } if (e.key === 'p' || (e.key === ' ' && e.target === document.body)) { e.preventDefault(); togglePause(); } if (choosing && e.key === 's') $('swap').click(); if (choosing && '123'.includes(e.key)) $('cards').children[e.key - 1]?.click();
+  if (!choosing && !helping && !G.over && e.target === document.body && /^[1-9]$/.test(e.key)) { const n = G.nodes[Number(e.key) - 1]; if (n && !keyboardNode) { keyboardNode = n; say(`Selected ${n.who?.name || title(n)}. Press a number for another machine to connect, or Escape to cancel.`); } else if (n && n !== keyboardNode) { const from = keyboardNode; keyboardNode = null; if (connect(from, n)) { sound('link'); learn(); say(`Connected ${title(from)} to ${title(n)}.`); } else say(`Those machines can’t connect.`); } }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.on && !G.over) togglePause(true); });
+$('sharebtn').onclick = share; $('toIn').onclick = () => { copyText(`${post()} ${scoreLink()}`); flash($('toIn'), 'Copied'); }; $('save').onclick = () => { save(); flash($('save'), 'Saved'); };
+$('copy').onclick = async () => { const ok = await copyText(`${post()} ${scoreLink()}`); if (ok) return flash($('copy'), 'Copied'); $('manual').hidden = false; $('manual').value = `${post()} ${scoreLink()}`; $('manual').focus(); $('manual').select(); flash($('copy'), 'Press ⌘C'); };
+let helping = true;
+let helpReturn = null;
+function help(v) { if (v) { helpReturn = document.activeElement; helping = true; $('help').hidden = false; $('go').textContent = G.t ? 'Back to the game' : 'Start'; $('restartBtn').hidden = !G.t; let db = 0; try { db = +localStorage.getItem('stay-up-daily-' + todayKey()) || 0; } catch { } $('daily').textContent = `Today's run${db ? ` · best ${mmss(db)}` : ''}`; $('go').focus({ preventScroll: true }); } else { helping = false; $('help').hidden = true; if (helpReturn?.isConnected) helpReturn.focus({ preventScroll: true }); } }
+$('go').onclick = () => { wakeSound(); sound('new'); help(false); }; $('how').onclick = () => { if (!choosing && !G.over) help(true); };
+for (const c of document.querySelectorAll('canvas[data-i]')) { c.width = c.height = 104; }
+function pictures() {                             // the same drawings as in the game
+  const keep = g; for (const c of document.querySelectorAll('canvas[data-i]')) {
+    g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 52, 52); const k = c.dataset.i;
+    if (k === 'wire') { g.strokeStyle = col.ac; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(9, 36); g.lineTo(43, 14); g.stroke(); circle(43, 14, 7); g.fillStyle = col.fg; g.fill(); circle(12, 36, 11); g.fillStyle = col.ac; g.fill(); g.strokeStyle = col.bg; g.lineWidth = 2.5; g.beginPath(); g.moveTo(7, 36); g.lineTo(17, 36); g.moveTo(12, 31); g.lineTo(12, 41); g.stroke(); }
+    if (k === 'req') { circle(15, 26, 8); g.fillStyle = col.fg; g.fill(); g.fillStyle = col.ac; g.fillRect(30, 18, 16, 16); }
+    if (k === 'ring') { circle(26, 26, 19); g.fillStyle = col.face; g.fill(); g.lineWidth = 4; g.strokeStyle = col.ring; g.stroke(); g.beginPath(); g.arc(26, 26, 19, -Math.PI / 2, Math.PI); g.strokeStyle = col.ac; g.stroke(); icon('db', 26, 26, 12, col.fg); }
+    if (k === 'tune') { icon('cache', 26, 26, 24, col.ac); }
+  } g = keep;
+}
+let last = 0;
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; clock += dt; glide(dt); if (!drag?.wire) aim(dt); if (G.on && !paused && !helping && !choosing && !G.over) { for (let i = speed * 2; i--;) if (!choosing && !G.over) step(dt / 2); nag(dt); } if (sayT < 1e8 && (sayT -= dt) <= 0) { $('say').classList.remove('on'); sayPri = 0; } draw(); hud(); requestAnimationFrame(frame); }
+addEventListener('resize', () => { size(); if (!$('end').hidden) review(); }); addEventListener('pixloop-theme-change', () => { colours(); pictures(); }); size(); colours(); pictures(); if (rivalSeed) restart('seed', rivalSeed); else if (location.hash.includes('daily')) restart('daily'); else restart('random'); help(true); if (rival) $('hText').textContent = `Someone stayed up ${mmss(rival)}. Same traffic, same crashes. Can you beat it?`; else if (daily) $('hText').textContent = `Today's run: same traffic and crashes for everyone. Keep the site online as long as you can.`; requestAnimationFrame(frame);
+
+  </script>
+</body>
+</html>
