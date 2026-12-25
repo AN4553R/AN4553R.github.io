@@ -5,8 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stay up - Abdelrahman Aly</title>
   <meta name="description" content="A small browser game about keeping a growing website online. Tune the software first, add machines later, and see how long you last.">
-  <meta name="author" content="Abdelrahman Aly">
-  <link rel="canonical" href="https://abdoaly.com/stay-up/">
+  <script>
+    // Apply the stored/system theme before first paint to avoid a flash.
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var dark = stored === 'dark' ||
+          ((!stored || stored === 'auto') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
+    })();
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://abdoaly.com/stay-up/">
   <meta property="og:title" content="Stay up - Abdelrahman Aly">
@@ -77,7 +87,7 @@
     }
     #pHint { display: none; }
     @media (pointer: coarse) { #pHint { display: block; color: var(--muted); font-size: .88rem; margin: 2px 0 0 !important; } }
-    #daily, #restartBtn { min-height: 52px; padding: 0 22px; margin-left: 8px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 1rem; font-weight: 500; }
+    #daily, #restartBtn { min-height: 52px; padding: 0 22px; margin-left: 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: var(--fg); font-size: 1rem; font-weight: 500; }
     #daily:hover, #restartBtn:hover { border-color: var(--accent); }
     @media (max-width: 760px) {
       .site-nav > a { display: none; }
@@ -85,7 +95,7 @@
       .site-header-inner { flex-wrap: nowrap; }
       .theme-tip { display: none; }
       main { top: 61px; }
-      #daily, #restartBtn { margin: 10px 8px 0 0; }
+      #go, #daily, #restartBtn { display: block; width: 100%; min-height: 56px; margin: 0; } #daily, #restartBtn { margin-top: 12px; }
     }
     @media (max-height: 620px) {
       #help ul { grid-template-columns: 1fr 1fr; gap: 10px 24px; margin-bottom: 14px; }
@@ -95,7 +105,7 @@
     }
     @media (max-width: 760px) { #pick { padding: 12px 14px 14px; max-height: 62%; } #pick header { gap: 10px; margin-bottom: 9px; } #pick h2 { font-size: 1.15rem; } #pMix { display: none; } #pick #later { min-height: 38px; padding: 0 10px; font-size: .85rem; } #pick #cards { gap: 7px; } #pick #cards button { padding: 9px 13px; gap: 1px; } #cards small { display: block; } #cards strong { font-size: 1.02rem; } #cards em { padding-top: 1px; } #cards em b:not(:first-child) { display: none; } #cards .sel em b { display: block !important; } #cards .sel > span { display: block !important; } #pick header { position: relative; display: block; } #pick #later { position: absolute; right: 0; top: 0; } #pCount, #pTitle { padding-right: 132px; } #pick header #pNow { margin-top: 18px !important; } #pNow { font-size: .92rem !important; } }
     dl { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 0 0 24px; } dt { color: var(--muted); font-size: .88rem; } dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 500; font-variant-numeric: tabular-nums; } .share { display: flex; flex-wrap: wrap; gap: 8px; } .share input { flex: 1 1 300px; min-height: 48px; padding: 0 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; font-size: .95rem; } .share button { min-height: 48px; padding: 0 18px; border: 1px solid var(--hair); border-radius: 8px; background: var(--bg); } #again { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
-    @media (max-width: 760px) { main { top: 97px; } .hud { height: 122px; flex-wrap: wrap; align-content: center; gap: 6px 16px; padding: 0 16px; } .hud b { font-size: 1.15rem; } .hud span { font-size: .8rem; } .hud #nx { margin-left: auto; font-size: .78rem; } .hud .life { order: 5; flex: 1 1 100%; max-width: none; } .hud nav { width: 100%; order: 6; margin: 0; } .hud nav button { flex: 1; min-height: 38px; padding: 0 9px; font-size: .8rem; } #board { top: 122px; bottom: 124px; } #foot { align-content: flex-end; } #next { top: 121px; } #cards { grid-template-columns: 1fr; } #cards button { min-height: 0; padding: 14px 16px; } #help ul { grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; } #help li { font-size: .92rem; line-height: 1.4; gap: 12px; } #help canvas { width: 42px; height: 42px; } .over p { margin-bottom: 16px; font-size: .98rem; } .hud nav button { padding: 0 7px; } .hud { gap: 6px 11px; } }
+    @media (max-width: 760px) { main { top: 97px; } .hud { height: 122px; flex-wrap: wrap; align-content: center; gap: 6px 16px; padding: 0 16px; } .hud b { font-size: 1.15rem; } .hud span { font-size: .8rem; } .hud #nx { margin-left: auto; font-size: .78rem; } .hud .life { order: 5; flex: 1 1 100%; max-width: none; } .hud nav { width: 100%; order: 6; margin: 0; } .hud nav button { flex: 1; min-height: 38px; padding: 0 9px; font-size: .8rem; } #board { top: 122px; bottom: 92px; } #foot { align-content: flex-end; } #next { top: 121px; } #cards { grid-template-columns: 1fr; } #cards button { min-height: 0; padding: 14px 16px; } #help ul { grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; } #tips { display: none; } #help li { font-size: .92rem; line-height: 1.4; gap: 12px; } #help canvas { width: 42px; height: 42px; } .over p { margin-bottom: 16px; font-size: .98rem; } .hud nav button { padding: 0 7px; } .hud { gap: 6px 11px; } }
     #swaprow { display: flex; align-items: center; gap: 14px; margin-top: 12px; color: var(--muted); font-size: .92rem; } #swap { min-height: 42px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 6px; background: var(--bg); color: var(--fg); font-weight: 500; flex: none; } #swap:disabled { opacity: .5; cursor: default; } @media (hover: hover) { #swap:not(:disabled):hover { border-color: var(--accent); } } #cards.new button { animation: deal .28s ease-out backwards; } #cards.new button:nth-child(2) { animation-delay: .06s; } #cards.new button:nth-child(3) { animation-delay: .12s; } @keyframes deal { from { opacity: 0; transform: translateY(10px); } } @media (prefers-reduced-motion: reduce) { #cards.new button { animation: none; } }
     @media (max-width: 760px) { #pick { max-height: 76%; } #swaprow { margin-top: 9px; gap: 11px; font-size: .84rem; line-height: 1.3; } #swap { min-height: 44px; padding: 0 13px; } } @media (max-width: 760px) and (max-height: 720px) { #pick { max-height: calc(100% - 8px); padding-top: 9px; } #pick header #pNow { margin-top: 4px !important; } #pick #cards button { padding: 6px 12px; } #cards u { font-size: .84rem; } }
     #swapped { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; } #swapped b { color: var(--muted); font-weight: 500; } #lost { display: contents; list-style: none; } #lost li { display: inline-flex; gap: 8px; align-items: baseline; padding: 5px 10px; border: 1px dashed var(--hair); border-radius: 6px; opacity: .72; } #lost s { color: var(--fg); text-decoration-thickness: 1.5px; } #lost span { font-size: .85rem; font-variant-numeric: tabular-nums; } #verdict { margin: 0 !important; color: var(--fg) !important; font-weight: 600; font-size: .95rem !important; } #verdict.bad { color: var(--accent) !important; } @media (max-width: 760px) { #swapped b, #lost { display: none; } }
@@ -184,8 +194,8 @@ const PERSONAS = [
 let G;
 function fresh() {
   G = { hist: [[0, 0, BUDGET]], ev: [], t: 0, on: false, over: false, nodes: [], links: [], reqs: [], served: 0, drops: 0, lost: {}, budget: BUDGET, tune: {}, round: 0, nextPick: FIRST, nextUser: 11, nextEvent: 47, pops: [], stock: [], picked: [], id: 0, heal: 0, bought: 0, rev: 0, picks: 0, pickExpiry: 0, marks: {}, armor: 3, people: (() => { const a = PERSONAS.slice(1, -1); for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; })() };
-  const wide = clamp((W - 420) / 900, 0, 1), ox = .11 + .075 * wide;   // phone keeps the tight triangle, desktop spreads out
-  add('users', .5 - ox, .55 + .03 * wide); add('server', .5, .44 - .04 * wide); add('db', .5 + ox, .55 + .03 * wide);
+  if (W < 560) { add('users', .19, .30); add('server', .5, .56); add('db', .81, .30); }   // phone: use the tall board, labels need the width
+  else { const wide = clamp((W - 420) / 900, 0, 1), ox = .11 + .075 * wide; add('users', .5 - ox, .55 + .03 * wide); add('server', .5, .44 - .04 * wide); add('db', .5 + ox, .55 + .03 * wide); }
 }
 function add(kind, fx, fy, abs) { const n = { id: G.id++, kind, x: abs ? fx : fx * W, y: abs ? fy : fy * H, q: [], coming: 0, busy: 0, rate: 1, down: 0, viral: 0, warn: 0, acc: rnd(), size: kind === 'users' && G.nodes.length ? .65 + rnd() * .7 : 1, hot: 0, born: G.t, hurt: 0, no: G.nodes.filter(m => m.kind === kind).length + 1 }; if (kind === 'users') n.who = G.nodes.some(m => m.kind === 'users') ? (G.people.shift() || PERSONAS[PERSONAS.length - 1]) : PERSONAS[0]; G.nodes.push(n); G.rev++;
   const lb = G.nodes.find(m => m.kind === 'lb'); if (kind === 'lb') { for (const m of G.nodes) m.pin = null; for (const m of G.nodes) if (m.kind === 'server') connect(n, m); for (const m of G.nodes) if (m.kind === 'users') { for (const l of G.links.filter(l => l.a === m || l.b === m)) cut(l); connect(m, n); } } else if (lb && (kind === 'users' || kind === 'server')) connect(lb, n);
@@ -343,14 +353,14 @@ function settleGraph(N, L, steps) {
     const over = Math.max((x1 - x0) / (W - 2 * mx), (y1 - y0) / (low - top)), k = over > 1 ? 1 / over : 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; if (!pinned) for (const m of N) { m.x = W / 2 + (m.x - cx) * k; m.y = midY + (m.y - cy) * k; } hold();
     const wx = (x1 - x0) / (W - 2 * mx), wy = (y1 - y0) / (low - top); if (n > 3) ax = clamp(ax * (wx > wy * 1.12 ? .992 : wy > wx * 1.12 ? 1.008 : 1), .5, 1.6); ay = 1 / ax;     // stretch towards the empty side
     S = clamp(S * (over > .97 ? .985 : over < .85 ? 1.006 : 1), R * 2.2, R * 7.5);
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * .84, d = Math.hypot(dx, dy) || 1, gap = R * 3.05 - d; if (gap > 0) { const c = gap / d * .28; a.x -= dx * c; b.x += dx * c; a.y -= dy * c; b.y += dy * c; } }
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = N[i], b = N[j], dx = b.x - a.x, dy = (b.y - a.y) * .84, d = Math.hypot(dx, dy) || 1, gap = R * (W < 560 ? 4.35 : 3.05) - d; if (gap > 0) { const c = gap / d * .28; a.x -= dx * c; b.x += dx * c; a.y -= dy * c; b.y += dy * c; } }
     hold();
   }
   for (const m of N) { m.x = clamp(m.x, mx, W - mx); m.y = clamp(m.y, top, low); }
 }
 function untidy(N, L, from) {                      // lower is cleaner
   let c = 0; for (let i = 0; i < L.length; i++) { const a = N[L[i][0]], b = N[L[i][1]]; for (let j = i + 1; j < L.length; j++) { const [p, q] = L[j]; if (p !== L[i][0] && p !== L[i][1] && q !== L[i][0] && q !== L[i][1] && crosses(a, b, N[p], N[q])) c += 1; } for (const m of N) if (m !== a && m !== b) { const d = offWire(m, a, b); if (d < R * 1.3) c += 5; } }
-  for (let i = 0; i < N.length; i++) { c += Math.hypot(N[i].x - from[i].x, N[i].y - from[i].y) / R * .035; for (let j = i + 1; j < N.length; j++) if (Math.hypot(N[i].x - N[j].x, N[i].y - N[j].y) < R * 2.5) c += 6; } return c;
+  for (let i = 0; i < N.length; i++) { c += Math.hypot(N[i].x - from[i].x, N[i].y - from[i].y) / R * .035; for (let j = i + 1; j < N.length; j++) if (Math.hypot(N[i].x - N[j].x, N[i].y - N[j].y) < R * (W < 560 ? 3.9 : 2.5)) c += 6; } return c;
 }
 let tidied = '', plan = null;
 function tryOne() {                                // one arrangement per frame, so the game never stutters
@@ -369,7 +379,7 @@ function warm() {
 }
 function findSpot(n) {
   const mine = G.links.filter(l => l.a === n || l.b === n).map(l => l.a === n ? l.b : l.a), P = m => ({ x: m.tx ?? m.x, y: m.ty ?? m.y }), rest = G.nodes.filter(m => m !== n).map(P), wires = G.links.filter(l => l.a !== n && l.b !== n).map(l => [P(l.a), P(l.b)]), ends = mine.map(P); let best = null, low2 = 1e9;
-  for (let i = 0; i < 260; i++) { const p = { x: R * 2 + Math.random() * (W - R * 4), y: R * 1.6 + Math.random() * (H - R * 4.4) }; let c = 0; for (const q of rest) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < R * 3.3) c += 40 * (R * 3.3 - d) / R; } for (const [a, b] of wires) if (offWire(p, a, b) < R * 1.8) c += 8; for (const e of ends) { c += Math.abs(Math.hypot(p.x - e.x, p.y - e.y) - R * 4.6) / R * 1.6; for (const [a, b] of wires) if (crosses(p, e, a, b)) c += 5; for (const q of rest) if (q.x !== e.x && offWire(q, p, e) < R * 1.4) c += 8; } if (!ends.length) c += Math.hypot(p.x - W / 2, p.y - H / 2) / R * .15; if (c < low2) { low2 = c; best = p; } }
+  for (let i = 0; i < 260; i++) { const p = { x: R * 2 + Math.random() * (W - R * 4), y: R * 1.6 + Math.random() * (H - R * 4.4) }; let c = 0; for (const q of rest) { const d = Math.hypot(p.x - q.x, p.y - q.y); const need = R * (W < 560 ? 4.4 : 3.3); if (d < need) c += 40 * (need - d) / R; } for (const [a, b] of wires) if (offWire(p, a, b) < R * 1.8) c += 8; for (const e of ends) { c += Math.abs(Math.hypot(p.x - e.x, p.y - e.y) - R * (W < 560 ? 5.4 : 4.6)) / R * 1.6; for (const [a, b] of wires) if (crosses(p, e, a, b)) c += 5; for (const q of rest) if (q.x !== e.x && offWire(q, p, e) < R * 1.4) c += 8; } if (!ends.length) c += Math.hypot(p.x - W / 2, p.y - H / 2) / R * .15; if (c < low2) { low2 = c; best = p; } }
   n.tx = best.x; n.ty = best.y;
 }
 function glide(dt) {
@@ -403,7 +413,7 @@ const rgb = s => { const n = parseInt(s.trim().slice(1), 16); return [n >> 16, n
 function colours() { const s = getComputedStyle(document.documentElement), v = n => rgb(s.getPropertyValue(n)), bg = v('--bg'), fg = v('--fg'), ac = v('--accent'); col = { R: { bg, fg, ac }, bg: mixc(bg, bg, 0), fg: mixc(fg, fg, 0), ac: mixc(ac, ac, 0), face: mixc(bg, fg, .07), wire: mixc(bg, fg, .24), ring: mixc(bg, fg, .15), muted: mixc(bg, fg, .66), wash: mixc(bg, ac, .3) }; }
 function size() {
   const r = cv.parentElement.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2), w = r.width, h = r.height; if (!w || !h) return;
-  if (G) for (const n of G.nodes) { n.x *= w / W; n.y *= h / H; if (n.tx !== undefined) { n.tx *= w / W; n.ty *= h / H; } if (n.pin) { n.pin.x *= w / W; n.pin.y *= h / H; } } tidied = ''; W = w; H = h; R = Math.min(w, h) < 560 ? 23 : 29; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+  if (G) for (const n of G.nodes) { n.x *= w / W; n.y *= h / H; if (n.tx !== undefined) { n.tx *= w / W; n.ty *= h / H; } if (n.pin) { n.pin.x *= w / W; n.pin.y *= h / H; } } tidied = ''; W = w; H = h; R = Math.min(w, h) < 560 ? 21 : 29; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
 }
 const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); };
 function icon(k, x, y, s, c) {
@@ -541,7 +551,7 @@ function end() {
   const why = { users: 'The crowd got too big, and some requests never found a way in.', server: 'Your servers were the bottleneck.', db: 'Your database was the bottleneck.', cache: 'Your cache was the bottleneck.', queue: 'Your queue was the bottleneck.', replica: 'Your read replica was the bottleneck.' }[k];
   const fix = { users: 'Give busy users a second cable to another server.', server: !G.tune.pool ? 'Next time, reuse connections early.' : 'Next time, add a server sooner and share the users between them.', db: !G.tune.index ? 'Next time, add an index early.' : !G.nodes.some(n => n.kind === 'cache') ? 'Next time, put a cache in front of it.' : 'Next time, add a read replica or a second database.', cache: 'Next time, connect the cache to a database, so misses have somewhere to go.', queue: 'Next time, batch the writes so the queue can drain.', replica: 'Next time, spread the reads with a cache.' }[k];
   $('eTitle').textContent = `You stayed up ${time}`; const peak = Math.round(Math.max(...G.hist.map(p => p[1])));
-  const sev = G.nodes.some(n => n.who?.name === 'Hacker News') && G.t > 180 ? 'the Hacker News thread turned' : G.t < 120 ? 'someone sent you a screenshot' : G.t < 240 ? 'a recruiter saw a blank page' : 'the group chat noticed';
+  const sev = G.nodes.some(n => n.who?.name === 'Hacker News') && G.t > 180 ? 'the Hacker News thread turned' : G.t < 120 ? 'it went down during the demo' : G.t < 240 ? 'a recruiter saw a blank page' : 'the group chat noticed';
   $('eIncident').textContent = `Incident ${todayKey().slice(5).replace('-', '')}-${1000 + runSeed % 9000} · Severity: ${sev}`;
   $('eWhy').textContent = `${why} ${pct}% of the dropped requests were lost there. Action item: ${fix.replace('Next time, ', '')} Your traffic peaked at ${peak} requests per second.`;
   const m = G.nodes.filter(n => n.kind !== 'users').length; $('eServed').textContent = G.served.toLocaleString('en'); $('eTuned').textContent = Object.keys(G.tune).length; $('eMach').textContent = m; $('eBest').textContent = G.t > best ? (best ? 'New best' : time) : mmss(best);
