@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stay up - Abdelrahman Aly</title>
+    <title>Stay up - Abdelrahman Aly</title>
   <meta name="description" content="A small browser game about keeping a growing website online. Tune the software first, add machines later, and see how long you last.">
   <script>
     // Apply the stored/system theme before first paint to avoid a flash.
@@ -17,7 +17,8 @@
       } catch (e) { /* localStorage unavailable; CSS defaults apply */ }
     })();
   </script>
-  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../assets/css/main.css">
+<meta property="og:type" content="website">
   <meta property="og:url" content="https://abdoaly.com/stay-up/">
   <meta property="og:title" content="Stay up - Abdelrahman Aly">
   <meta property="og:description" content="A small browser game about keeping a growing website online. Tune the software first, add machines later, and see how long you last.">
@@ -41,7 +42,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../assets/css/main.css">
-  <style>
+    <style>
     body { overflow: hidden; } main { position: fixed; inset: 67px 0 0; font-family: var(--font-sans); color: var(--fg); user-select: none; -webkit-user-select: none; }
     #board { position: absolute; inset: 64px 0 72px; } #c { display: block; width: 100%; height: 100%; touch-action: none; }
     .hud { position: absolute; inset: 0 0 auto; height: 64px; display: flex; align-items: center; gap: 34px; padding: 0 28px; } .hud > div { display: flex; align-items: baseline; gap: 8px; } .hud span { color: var(--muted); font-size: .9rem; } .hud b { font: 500 1.5rem/1 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -519,17 +520,18 @@ const ease = t => t * t * (3 - 2 * t);
 let sayT = 0, sayPri = 0, sayUntil = 0, paused = false, choosing = false, shown = {};
 let about = null, aboutT = 0;
 function say(s, long, n, pri = 0) { if (!s || (pri < sayPri && clock < sayUntil && !long)) return; sayPri = pri; sayUntil = clock + (long ? 1e9 : 5); about = n || null; aboutT = clock + 5; $('say').textContent = s; $('say').classList.add('on'); sayT = long ? 1e9 : 5; }
+const RSCALE = 100; // one dot = 100 requests; display only, gameplay unchanged
 const mmss = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`, put = (id, v) => { if (shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
 let goal = 0, goalKind = 'target', passed = false, speed = 1, warned = 0;
 function chase() {                                 // a time to beat, right next to the clock
   if (!G.on || G.over) return; if (goal && !passed && G.t > goal) { passed = true; sound('level'); say(goalKind === 'rival' ? `You beat ${mmss(goal)}. Keep going.` : goalKind === 'target' ? `${mmss(goal)} up. Now see how long you can last.` : `New best. You passed ${mmss(goal)}.`, 0, null, 1); }
   for (const m of [60, 120, 180, 240, 300, 360, 420, 480, 540, 600]) if (G.t >= m && !G.marks['t' + m]) { G.marks['t' + m] = 1; if (m > 60 || goalKind !== 'target') { say(`${mmss(m)} up. Traffic keeps growing.`, 0, null, 1); const el = $('mile'); el.textContent = `${mmss(m)}. Still up.`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); } }
-  for (const m of [1000, 5000, 10000, 20000]) if (G.served >= m && !G.marks['s' + m]) { G.marks['s' + m] = 1; say(`${m.toLocaleString('en')} requests served.`, 0, null, 1); }
+  for (const m of [1000, 5000, 10000, 20000]) if (G.served * RSCALE >= m * RSCALE && !G.marks['s' + m]) { G.marks['s' + m] = 1; say(`${(m * RSCALE).toLocaleString('en')} requests served.`, 0, null, 1); }
   if (G.budget <= 40 && clock > warned) { warned = clock + 16; say('Health is low. Fix the machine with the longest line first.', 0, G.nodes.filter(n => n.kind !== 'users').sort((a, b) => b.q.length - a.q.length)[0], 2); sound('crash'); }
 }
 function hud() {
   chase(); put('goal', passed ? (goalKind === 'target' ? 'past 3:00' : 'New best') : goalKind === 'target' ? `reach ${mmss(goal)}` : `to beat ${mmss(goal)}`); $('goal').classList.toggle('won', passed); $('board').classList.toggle('danger', G.on && !G.over && G.budget <= 40); $('board').style.setProperty('--heat', G.on && !G.over ? String(clamp(1 - G.budget / 55)) : '0'); $('bar').parentElement.parentElement.classList.toggle('hit', G.bruise > .5);
-  put('time', mmss(G.t)); put('served', G.served.toLocaleString('en')); put('left', String(Math.max(0, Math.ceil(G.budget))));
+  put('time', mmss(G.t)); put('served', (G.served * RSCALE).toLocaleString('en')); put('left', String(Math.max(0, Math.ceil(G.budget))));
   const w = Math.max(0, G.budget) / BUDGET * 100; $('bar').style.width = w + '%'; $('bar').parentElement.setAttribute('aria-valuenow', String(Math.round(w))); $('bar').parentElement.classList.toggle('low', w < 35); $('next').style.transform = `scaleX(${G.on ? 1 - clamp((G.nextPick - G.t) / (G.round ? EVERY : FIRST)) : 0})`;
   const wait = Math.max(0, Math.ceil(G.nextPick - G.t)); put('nx', G.on && !G.over ? `Next improvement in ${wait}s` : ''); $('tidy').hidden = !G.nodes.some(n => n.pin); const left = Math.max(0, Math.ceil((G.pickExpiry || 0) - G.t)); put('improve', `Improve (${G.picks || 0})${G.picks && left <= 15 ? ` · ${left}s` : ''}`); $('improve').hidden = !G.picks || G.over;
 }
@@ -573,11 +575,11 @@ function end() {
   G.over = true; drag = picked = null; sound('crash'); const [k, n] = Object.entries(G.lost).sort((a, b) => b[1] - a[1])[0], pct = Math.round(n / G.drops * 100), time = mmss(G.t); let best = 0; try { best = +localStorage.getItem(bestKey()) || 0; if (G.t > best) localStorage.setItem(bestKey(), G.t); } catch { }
   const why = { users: 'The crowd got too big, and some requests never found a way in.', server: 'Your servers were the bottleneck.', db: 'Your database was the bottleneck.', cache: 'Your cache was the bottleneck.', queue: 'Your queue was the bottleneck.', replica: 'Your read replica was the bottleneck.' }[k];
   const fix = { users: 'Give busy users a second cable to another server.', server: !G.tune.pool ? 'Next time, reuse connections early.' : 'Next time, add a server sooner and share the users between them.', db: !G.tune.index ? 'Next time, add an index early.' : !G.nodes.some(n => n.kind === 'cache') ? 'Next time, put a cache in front of it.' : 'Next time, add a read replica or a second database.', cache: 'Next time, connect the cache to a database, so misses have somewhere to go.', queue: 'Next time, batch the writes so the queue can drain.', replica: 'Next time, spread the reads with a cache.' }[k];
-  $('eTitle').textContent = `You stayed up ${time}`; const peak = Math.round(Math.max(...G.hist.map(p => p[1])));
+  $('eTitle').textContent = `You stayed up ${time}`; const peak = Math.round(Math.max(...G.hist.map(p => p[1])) * RSCALE).toLocaleString('en');
   const sev = G.nodes.some(n => n.who?.name === 'Hacker News') && G.t > 180 ? 'the Hacker News thread turned' : G.t < 120 ? 'it went down during the demo' : G.t < 240 ? 'a recruiter saw a blank page' : 'the group chat noticed';
   $('eIncident').textContent = `Incident ${todayKey().slice(5).replace('-', '')}-${1000 + runSeed % 9000} · Severity: ${sev}`;
   $('eWhy').textContent = `${why} ${pct}% of the dropped requests were lost there. Action item: ${fix.replace('Next time, ', '')} Your traffic peaked at ${peak} requests per second.`;
-  const m = G.nodes.filter(n => n.kind !== 'users').length; $('eServed').textContent = G.served.toLocaleString('en'); $('eTuned').textContent = Object.keys(G.tune).length; $('eMach').textContent = m; $('eBest').textContent = G.t > best ? (best ? 'New best' : time) : mmss(best);
+  const m = G.nodes.filter(n => n.kind !== 'users').length; $('eServed').textContent = (G.served * RSCALE).toLocaleString('en'); $('eTuned').textContent = Object.keys(G.tune).length; $('eMach').textContent = m; $('eBest').textContent = G.t > best ? (best ? 'New best' : time) : mmss(best);
   if (best && G.t < best && best - G.t <= 30) $('eWhy').textContent += ` Only ${Math.ceil(best - G.t)} seconds from your best.`;
   if (rival && goalKind === 'rival') $('eWhy').textContent = (G.t >= rival ? `You beat the ${mmss(rival)} you were challenged with, on the same traffic. ` : `The time to beat was ${mmss(rival)}, on the same traffic. `) + $('eWhy').textContent;
   $('manual').hidden = true; $('sharebtn').hidden = !(matchMedia('(pointer: coarse)').matches && navigator.share); const fell = { users: 'the crowd got too big', server: 'the servers gave out', db: 'the database gave out', cache: 'the cache gave out', queue: 'the queue overflowed', replica: 'the read replica gave out' }[k]; $('share').value = `${daily ? "Today's run: I" : 'I'} kept the site up for ${time} before ${fell}. Severity: ${sev}.`; $('again').textContent = G.t >= best ? 'Beat your new best' : `Try to beat ${mmss(best)}`; setTimeout(() => { picture2(`Then ${fell}.`); $('end').hidden = false; review(); $('end').focus({ preventScroll: true }); }, 900);
@@ -587,12 +589,12 @@ function review() {
   const box = $('review'), w = box.clientWidth, T = G.t, H0 = G.hist, L = 42, rt = w - 12; if (!w) return; const X = t => L + t / T * (rt - L), top = Math.max(10, Math.ceil(Math.max(...H0.map(p => p[1])) / 10) * 10), Y = v => 98 - v / 100 * 78, Z = v => 226 - v / top * 84, pts = [...H0.filter(p => p[0] < T - .5), [T, H0[H0.length - 1][1], 0]];
   let fall = 0; for (const p of pts) if (p[2] >= 90) fall = p[0]; const late = e => e[0] >= fall - 6;
   const score = e => (e[2] ? 3 : ['lb', 'server', 'db', 'cache', 'replica', 'cdn', 'shard', 'queue'].includes(e[3]) ? 2 : 1) + (late(e) ? 2 : 0) + e[0] / T * .5, pool = [...G.ev].filter(e => e[0] < T - 1), ev = pool.sort((a, b) => score(b) - score(a)).slice(0, 4); const early = pool.filter(e => e[0] < T * .55 && !ev.includes(e)).sort((a, b) => score(b) - score(a))[0]; if (early && ev.every(e => e[0] > T * .7)) ev[ev.length - 1] = early; ev.push([T, 'Site down', 1]); ev.sort((a, b) => a[0] - b[0]);
-  const line = f => pts.map(p => `${X(p[0]).toFixed(1)} ${f(p).toFixed(1)}`).join('L'), base = (y, t) => `<line class="rl" x1="${L}" x2="${rt}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${t}</text>`; let row = [-99, -99], s = `<text class="rt" x="0" y="8">Health</text><text class="rt" x="0" y="130">Requests per second</text>${base(Y(100), 100)}${base(Y(0), 0)}${base(Z(top), top)}${base(Z(0), 0)}<rect class="rf" x="${X(fall)}" y="20" width="${X(T) - X(fall)}" height="78"/><rect class="rf" x="${X(fall)}" y="142" width="${X(T) - X(fall)}" height="84"/>`;
+  const line = f => pts.map(p => `${X(p[0]).toFixed(1)} ${f(p).toFixed(1)}`).join('L'), base = (y, t) => `<line class="rl" x1="${L}" x2="${rt}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${t}</text>`; let row = [-99, -99], s = `<text class="rt" x="0" y="8">Health</text><text class="rt" x="0" y="130">Requests per second</text>${base(Y(100), 100)}${base(Y(0), 0)}${base(Z(top), (top * RSCALE).toLocaleString('en'))}${base(Z(0), 0)}<rect class="rf" x="${X(fall)}" y="20" width="${X(T) - X(fall)}" height="78"/><rect class="rf" x="${X(fall)}" y="142" width="${X(T) - X(fall)}" height="84"/>`;
   s += ev.map(e => `<path class="rv" d="M${X(e[0])} 20V98M${X(e[0])} 142V232"/>`).join('') + `<path class="ra" d="M${X(0)} ${Z(0)}L${line(p => Z(p[1]))}L${X(T)} ${Z(0)}Z"/><path class="rr" d="M${line(p => Z(p[1]))}"/><path class="rh" d="M${line(p => Y(p[2]))}"/>`;
   s += ev.map((e, i) => { const x = X(e[0]), k = x - row[0] > 21 ? 0 : x - row[1] > 21 ? 1 : 2; row[k] = x; return `<circle class="${e[2] ? 'rb' : 'rg'}" cx="${x}" cy="${242 + k * 21}" r="9.5"/><text class="rn" x="${x}" y="${246 + k * 21}" text-anchor="middle">${i + 1}</text>`; }).join('') + '<line id="rx" class="rx" y1="20" y2="226" visibility="hidden"/>';
   const say1 = fall < 4 ? 'Health fell from the start.' : `Health was fine until ${mmss(fall)}.`; $('rSay').textContent = say1; $('rList').innerHTML = ev.map((e, i) => `<li><b class="${e[2] ? 'bad' : ''}">${i + 1}</b><span>${mmss(e[0])}</span>${e[1]}</li>`).join('');
-  const tall = 256 + (row[2] > 0 ? 42 : row[1] > 0 ? 21 : 0); box.innerHTML = `<svg width="${w}" height="${tall}" viewBox="0 0 ${w} ${tall}" role="img" aria-label="${say1} Traffic peaked at ${Math.round(Math.max(...H0.map(p => p[1])))} requests per second. The site went down at ${mmss(T)}.">${s}</svg>`;
-  const rx = box.querySelector('#rx'); box.onpointermove = e => { const t = clamp((e.clientX - box.getBoundingClientRect().left - L) / (rt - L)) * T, p = pts.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); rx.setAttribute('x1', X(p[0])); rx.setAttribute('x2', X(p[0])); rx.setAttribute('visibility', 'visible'); $('rSay').textContent = `${mmss(p[0])}: health ${Math.round(p[2])}, ${Math.round(p[1])} requests per second`; };
+  const tall = 256 + (row[2] > 0 ? 42 : row[1] > 0 ? 21 : 0); box.innerHTML = `<svg width="${w}" height="${tall}" viewBox="0 0 ${w} ${tall}" role="img" aria-label="${say1} Traffic peaked at ${(Math.round(Math.max(...H0.map(p => p[1])) * RSCALE)).toLocaleString('en')} requests per second. The site went down at ${mmss(T)}.">${s}</svg>`;
+  const rx = box.querySelector('#rx'); box.onpointermove = e => { const t = clamp((e.clientX - box.getBoundingClientRect().left - L) / (rt - L)) * T, p = pts.reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); rx.setAttribute('x1', X(p[0])); rx.setAttribute('x2', X(p[0])); rx.setAttribute('visibility', 'visible'); $('rSay').textContent = `${mmss(p[0])}: health ${Math.round(p[2])}, ${(Math.round(p[1] * RSCALE)).toLocaleString('en')} requests per second`; };
   box.onpointerleave = () => { rx.setAttribute('visibility', 'hidden'); $('rSay').textContent = say1; };
 }
 function restart(mode, seedArg) {
@@ -615,7 +617,7 @@ function picture2(why, card) {
   const wide = W, high = H, pops = G.pops; g.save(); g.translate(bx + (bw - (x1 - x0) * k) / 2 - x0 * k, by + (bh - (y1 - y0) * k) / 2 - y0 * k); g.scale(k, k); bare = true; G.pops = []; const clear = g.clearRect; g.clearRect = () => { }; for (const n of G.nodes) n.hurt = 0; draw(); g.clearRect = clear; bare = false; G.pops = pops; g.restore();
   g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const t = (s, x, y, f, c) => { g.font = f; g.fillStyle = c; g.fillText(s, x, y); }, F = 'Geist, sans-serif';
   t(card?.top || 'I kept the site up for', 60, 150, `500 32px ${F}`, col.muted); g.letterSpacing = '-6px'; t(card ? card.time : mmss(G.t), 52, 298, `500 ${card?.size || 164}px ${F}`, col.fg); g.letterSpacing = '0px'; t(why, 60, 362, `600 32px ${F}`, col.ac);
-  const ma = G.nodes.filter(n => n.kind !== 'users').length, s = Object.keys(G.tune).length; [`${G.served.toLocaleString('en')} requests served`, `${ma} machine${ma === 1 ? '' : 's'}, ${s} software fix${s === 1 ? '' : 'es'}`].forEach((x, i) => !card && t(x, 60, 424 + i * 40, `400 27px ${F}`, col.muted));
+  const ma = G.nodes.filter(n => n.kind !== 'users').length, s = Object.keys(G.tune).length; [`${(G.served * RSCALE).toLocaleString('en')} requests served`, `${ma} machine${ma === 1 ? '' : 's'}, ${s} software fix${s === 1 ? '' : 'es'}`].forEach((x, i) => !card && t(x, 60, 424 + i * 40, `400 27px ${F}`, col.muted));
   t('Stay up', 60, 572, `600 26px ${F}`, col.fg); g.font = `600 26px ${F}`; t('abdoaly.com/stay-up', 60 + g.measureText('Stay up').width + 16, 572, `400 22px "Geist Mono", monospace`, col.muted); g = keep; shot = c; $('shot').src = c.toDataURL('image/png'); file = null; blob().then(b => file = new File([b], 'stay-up.png', { type: 'image/png' })); $('toX').href = `https://x.com/intent/post?text=${encodeURIComponent(post())}&url=${encodeURIComponent(scoreLink())}`; $('toIn').href = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(post() + ' ' + scoreLink())}`;
 }
 const HOME = 'https://abdoaly.com/stay-up/', step10 = () => clamp(Math.floor(G.t / 10) * 10, 30, 720), scoreLink = () => `${HOME}${mmss(step10()).replace(':', '-')}/#beat=${Math.floor(G.t)}&seed=${runSeed}`, rival = +(location.hash.match(/beat=(\d{1,5})/) || [])[1] || 0, rivalSeed = +(location.hash.match(/seed=(\d{1,10})/) || [])[1] || 0;
