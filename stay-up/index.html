@@ -460,7 +460,7 @@ function draw() {
   const open = !bare && choosing && !$('pick').hidden, room = open ? Math.max(90, $('pick').getBoundingClientRect().top - cv.getBoundingClientRect().top - 6) : H; if (!bare) { const to = Math.min(1, room / H); view += (to - view) * (still.matches ? 1 : .16); if (Math.abs(to - view) < .002) view = to; }
   const small = !bare && view < .97, hitNow = open ? new Map(look ? touches(look) : [[busiest()]]) : null;
   g.clearRect(0, 0, W, H);
-  if (!bare) { const px = still.matches ? 0 : clamp((mouse.x - W / 2) / W, -.5, .5) * -10, py = still.matches ? 0 : clamp((mouse.y - H / 2) / H, -.5, .5) * -8; g.fillStyle = col.ring; for (let x = 26 + px; x < W; x += 52) for (let y = 26 + py; y < H; y += 52) { circle(x, y, 1.4); g.globalAlpha = .5; g.fill(); } g.globalAlpha = 1; }
+  if (!bare) { const px = still.matches ? 0 : clamp((mouse.x - W / 2) / W, -.5, .5) * -10, py = still.matches ? 0 : clamp((mouse.y - H / 2) / H, -.5, .5) * -8; g.fillStyle = col.ring; const ga = col.R.bg[0] > 160 ? .95 : .5; for (let x = 26 + px; x < W; x += 52) for (let y = 26 + py; y < H; y += 52) { circle(x, y, 1.4); g.globalAlpha = ga; g.fill(); } g.globalAlpha = 1; }
   g.save(); if (small) { g.translate((W - W * view) / 2, 0); g.scale(view, view); } const pulse = still.matches ? .5 : (Math.sin(clock * 5) + 1) / 2, wiring = drag?.wire && drag.moved, hover = wiring && at(mouse.x, mouse.y, 24, drag.n), over = !drag && !small && plugAt(mouse.x, mouse.y, 4);
   if (drag?.moved && !drag.wire) { const n = drag.n; n.x = clamp(mouse.x - drag.x + drag.ox, R * 1.2, W - R * 1.2); n.y = clamp(mouse.y - drag.y + drag.oy, R * 1.2, H - R * 2); }
   for (const l of G.links) l.flow = 0; for (const r of G.reqs) { const l = linked(r.from, r.to); if (l) l.flow += 90 / r.len; }
