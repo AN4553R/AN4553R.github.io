@@ -6,6 +6,8 @@
   <title>How to prioritize CVE patching: where to start | Abdelrahman Aly</title>
   <meta name="description" content="Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.">
   <meta name="author" content="Abdelrahman Aly">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="keywords" content="CVE prioritization, vulnerability management, patch management, CISA KEV, EPSS, CVSS, threat modeling, Shostack four questions">
   <link rel="canonical" href="https://abdoaly.com/thousand-new-cves/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,6 +16,13 @@
   <link rel="stylesheet" href="../assets/css/main.css">
   <meta property="og:type" content="article">
   <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-26">
+  <meta property="article:section" content="Security">
+  <meta property="article:tag" content="CVE prioritization">
+  <meta property="article:tag" content="vulnerability management">
+  <meta property="article:tag" content="CISA KEV">
+  <meta property="article:tag" content="EPSS">
+  <meta property="og:locale" content="en_IE">
   <meta property="article:author" content="https://abdoaly.com/">
   <meta property="og:title" content="Thousands of new CVEs this month. Where do you start?">
   <meta property="og:description" content="Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.">
@@ -24,6 +33,10 @@
   <meta property="og:image:alt" content="Thousands of new CVEs this month. Where do you start?">
   <meta property="og:site_name" content="Abdelrahman Aly">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to prioritize CVE patching: where to start">
+  <meta name="twitter:description" content="Thousands of CVEs are published every month. Patch first what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.">
+  <meta name="twitter:image" content="https://abdoaly.com/assets/img/cve-article-og.png">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://abdoaly.com/llms.txt">
   <link rel="alternate" type="application/rss+xml" title="Abdelrahman Aly - Writing" href="https://abdoaly.com/feed.xml">
   <script type="application/ld+json">
   {
@@ -36,16 +49,31 @@
         "description": "Thousands of CVEs are published every month. How to decide which to patch first: what attackers can reach, what they already use (CISA KEV, EPSS), and what they gain.",
         "image": "https://abdoaly.com/assets/img/cve-article-og.png",
         "datePublished": "2026-12-24",
-        "dateModified": "2026-12-24",
+        "dateModified": "2026-12-26",
+        "wordCount": 1600,
+        "isAccessibleForFree": true,
         "inLanguage": "en",
         "author": {
           "@type": "Person",
           "@id": "https://abdoaly.com/#person",
           "name": "Abdelrahman Aly",
-          "url": "https://abdoaly.com/"
+          "url": "https://abdoaly.com/",
+          "jobTitle": "Software Development Engineer II",
+          "worksFor": { "@type": "Organization", "name": "Amazon Web Services" },
+          "sameAs": ["https://www.linkedin.com/in/an4553r/", "https://github.com/AN4553R"]
         },
         "mainEntityOfPage": "https://abdoaly.com/thousand-new-cves/",
         "articleSection": "Security",
+        "about": [
+          { "@type": "Thing", "name": "CVE prioritization" },
+          { "@type": "Thing", "name": "Vulnerability management" },
+          { "@type": "Thing", "name": "Threat modeling" }
+        ],
+        "mentions": [
+          { "@type": "Thing", "name": "CISA Known Exploited Vulnerabilities Catalog", "sameAs": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+          { "@type": "Thing", "name": "Exploit Prediction Scoring System (EPSS)", "sameAs": "https://www.first.org/epss/" },
+          { "@type": "Person", "name": "Adam Shostack" }
+        ],
         "keywords": [
           "CVE prioritization",
           "vulnerability management",
@@ -70,6 +98,16 @@
             "name": "Thousands of new CVEs this month. Where do you start?",
             "item": "https://abdoaly.com/thousand-new-cves/"
           }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "How do you prioritize CVE patching?", "acceptedAnswer": { "@type": "Answer", "text": "Start with flaws attackers can reach and are already exploiting, then weigh what they would gain, and check the CVSS severity score after that. CISA KEV shows known exploitation and EPSS estimates exploitation probability." } },
+          { "@type": "Question", "name": "Should you patch by CVSS score alone?", "acceptedAnswer": { "@type": "Answer", "text": "No. CVSS measures severity, not whether the flaw is reachable in your deployment or being exploited. Reachability, known exploitation, and impact come first." } },
+          { "@type": "Question", "name": "What is the difference between CISA KEV and EPSS?", "acceptedAnswer": { "@type": "Answer", "text": "CISA KEV lists vulnerabilities known to be exploited in the wild. EPSS gives a probability that a vulnerability will be exploited in the next 30 days." } },
+          { "@type": "Question", "name": "What if a patch is not ready yet?", "acceptedAnswer": { "@type": "Answer", "text": "Use a temporary control: restrict network access, disable the feature, add a WAF rule, or rotate exposed credentials, with an owner and a review date until the fix ships." } },
+          { "@type": "Question", "name": "How does threat modeling help with CVE triage?", "acceptedAnswer": { "@type": "Answer", "text": "Shostack's four questions structure the work: what are we working on, what can go wrong, what are we going to do about it, and did we do a good job." } }
         ]
       }
     ]
@@ -112,6 +150,10 @@
     [data-theme="light"] .story-appreciation appreciate-button{--appreciate-default:#c81e45;--appreciate-hover:#a91638;--appreciate-clicked:#b5173d;--appreciate-full:#b5173d}
     .story-appreciation appreciate-button::part(count){margin-top:-4px;color:var(--fg);font:700 .72rem/1 var(--font-sans);text-align:center}
     @media(max-width:1000px){.story-appreciation{top:auto;inset-inline-end:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));transform:none}}
+    .tldr{border:1px solid var(--hair);border-radius:12px;padding:18px 20px;margin:0 0 8px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+    .tldr b{display:block;color:var(--fg);margin-bottom:8px}
+    .tldr ol{margin:0;padding-left:20px}
+    .faq h3{margin-top:26px}
     .story-footer{border-top:1px solid var(--hair);margin-top:48px;padding-top:22px;color:var(--muted-2);font:.78rem/1.8 var(--font-mono)}
   </style>
 </head>
@@ -136,7 +178,12 @@
       <p>More than 17,000 CVEs were <a href="https://www.immunitysec.com/vulnerabilities/cve/statistics/" target="_blank" rel="noopener">published this month</a>, as of 24 December. They come from many vendors. Some are in operating systems, some are in libraries, and some are in build tools and other software that teams depend on.</p>
       <p>No team patches all of them at once. A patch can need testing. A library update can break the build. Some systems need a maintenance window before a restart. A scanner can also report a version that is present but not reachable in the way the CVE describes.</p>
       <p>So the real work is ordering. Which flaws need work now, which can wait for the normal release cycle, and which need a temporary control while you wait for a fix?</p>
-      <p>The short version: start with flaws that attackers can reach and are already using, then look at what they would get. Check the severity score after that.</p>
+      <aside class="tldr" aria-label="Summary"><b>How to prioritize CVE patching, in short</b><ol>
+        <li>Patch first what attackers can <strong>reach</strong>: internet-facing and reachable code paths before internal-only flaws.</li>
+        <li>Then what they <strong>already use</strong>: check <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener">CISA KEV</a> for known exploitation and <a href="https://www.first.org/epss/" target="_blank" rel="noopener">EPSS</a> for exploitation probability.</li>
+        <li>Then what they <strong>gain</strong>: customer data, credentials, or control of build and deployment systems.</li>
+        <li>Check the CVSS severity score after that, not before.</li>
+      </ol></aside>
       <p>One way to sort this out is with <a href="https://github.com/adamshostack/4QuestionFrame" target="_blank" rel="noopener">Shostack's Four Question Framework</a>:</p>
       <div class="questions">
         <div class="qcard"><div class="num">01</div><b>What are we working on?</b><span>The current list of what you run.</span></div>
@@ -144,19 +191,19 @@
         <div class="qcard"><div class="num">03</div><b>What are we going to do about it?</b><span>The order of the work.</span></div>
         <div class="qcard"><div class="num">04</div><b>Did we do a good job?</b><span>Check the fix in production.</span></div>
       </div>
-      <h2>What are we working on?</h2>
+      <h2 id="what-are-we-working-on">What are we working on?</h2>
       <p>You need a current list of what you run:</p>
       <ul><li>Services</li><li>Libraries and their versions</li><li>Machines</li><li>Accounts</li><li>Where keys are stored</li></ul>
       <p>Without that list, a CVE report starts with a search through repos, deployment files, and old tickets.</p>
       <p>A useful test is simple. A critical CVE is published for a library you use. How long does it take to find every deployed service that includes it? If that takes days, the list needs work.</p>
       <p>Include the build system in that list. Build machines often have access to source code, artifact storage, and deployment credentials. If an attacker controls a build machine, the risk is not limited to that machine. Limit each job to the credentials it needs. Keep signing keys separate where you can.</p>
-      <h2>What can go wrong?</h2>
+      <h2 id="what-can-go-wrong">What can go wrong?</h2>
       <p>For each flaw, check what an attacker can reach if they use it.</p>
       <p>A flaw in a public login service is different from the same flaw in a tool that only runs on an internal network. A service account with read access to one table is different from an account that can read every customer record.</p>
       <p>Permission bugs are a common example. A system checks that a user is logged in. It does not check that the requested record belongs to that user. Changing the record ID in the request then returns another customer's record.</p>
       <p>For endpoints like that, check three things:</p>
       <ul><li>Who can call it?</li><li>Whose data can they reach?</li><li>Where does the owner check run?</li></ul>
-      <h2>What are we going to do about it?</h2>
+      <h2 id="what-are-we-going-to-do">What are we going to do about it?</h2>
       <p>Order the work with three checks:</p>
       <ul><li>Can an attacker reach the flaw?</li><li>Are attackers using it now?</li><li>If they use it, what can they get? Customer data? Passwords or keys? Access to another system?</li></ul>
       <p>Check the severity score after that.</p>
@@ -173,11 +220,11 @@
       <p>Write down the owner. Write down a date to review the control. Temporary controls often stay after the reason for them is gone.</p>
       <h3>Before deleting something important</h3>
       <p>For destructive changes, use an approval step. Show the account. Show the resource. Show the scope. That pause helps catch a wrong account, and a scope that is wider than intended.</p>
-      <h2>Did we do a good job?</h2>
+      <h2 id="did-we-do-a-good-job">Did we do a good job?</h2>
       <p>After deployment, verify the version that is actually running. Check all copies of the service, not only the first one that updated. Check the image or template used for new copies.</p>
       <p>Rescan if you use a scanner. Read logs from before the fix for signs that someone tried the flaw.</p>
       <p>Then check the process. If finding affected services took too long, improve the list. If a temporary control is still in place, review it. If the same permission bug exists in another endpoint, fix that pattern too.</p>
-      <h2>A small test</h2>
+      <h2 id="test">A small test</h2>
       <p>These are example decisions. Pick an answer, then read the lesson.</p>
       <div id="quiz">
         <div class="quiz-q" data-correct="1">
@@ -252,6 +299,19 @@
         </div>
       </div><p id="score" role="status"></p>
       <p>Four Question Frame for Threat Modeling, by <a href="https://github.com/adamshostack/4QuestionFrame" target="_blank" rel="noopener">Adam Shostack</a>: what are we working on, what can go wrong, what are we going to do about it, did we do a good job?</p>
+      <section class="faq" aria-label="Frequently asked questions">
+        <h2 id="faq">CVE patching questions</h2>
+        <h3>How do you prioritize CVE patching?</h3>
+        <p>Start with flaws attackers can reach and are already exploiting, then weigh what they would gain, and check the CVSS severity score after that. CISA KEV shows known exploitation and EPSS estimates exploitation probability.</p>
+        <h3>Should you patch by CVSS score alone?</h3>
+        <p>No. CVSS measures severity, not whether the flaw is reachable in your deployment or being exploited. Reachability, known exploitation, and impact come first.</p>
+        <h3>What is the difference between CISA KEV and EPSS?</h3>
+        <p>CISA KEV lists vulnerabilities known to be exploited in the wild. EPSS gives a probability that a vulnerability will be exploited in the next 30 days.</p>
+        <h3>What if a patch is not ready yet?</h3>
+        <p>Use a temporary control: restrict network access, disable the feature, add a WAF rule, or rotate exposed credentials, with an owner and a review date until the fix ships.</p>
+        <h3>How does threat modeling help with CVE triage?</h3>
+        <p>Shostack's four questions structure the work: what are we working on, what can go wrong, what are we going to do about it, and did we do a good job.</p>
+      </section>
       <div class="story-appreciation">
         <p>Enjoyed the story?</p>
         <script src="https://appreciate-button.com/widget.js" data-key="pk_a0682e73e47b21a5e98de5c90812bdb3" data-item="https://abdoaly.com/thousand-new-cves/" data-label="Love this story" data-count="bottom" async></script>

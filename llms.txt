@@ -29,6 +29,10 @@ Abdelrahman Aly is a Software Engineer with 7 years of experience specializing i
 - Blog: https://abdoaly.com/blog/
 - "The Phone Had the Photo. The Camera Had Its Doubts." (Oct 2026): https://abdoaly.com/building-pixloop/
 - "Thousands of new CVEs this month. Where do you start?" (Dec 2026): https://abdoaly.com/thousand-new-cves/
+  - Topic: how to prioritize CVE patching and vulnerability triage.
+  - Summary: Thousands of CVEs are published every month across operating systems, libraries, and build tools. No team patches all of them at once, so the work is ordering: patch first what attackers can reach, then what they already use (CISA KEV for known exploitation, EPSS for exploitation probability), then what they gain (customer data, credentials, build-system control). Check CVSS severity after that, not before.
+  - Framework: Adam Shostack's four threat-modeling questions — what are we working on, what can go wrong, what are we going to do about it, did we do a good job.
+  - Includes a ten-decision interactive CVE triage test.
 
 ## Route
 
